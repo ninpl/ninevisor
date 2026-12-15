@@ -1,0 +1,143 @@
+name: Compilar Nine Visor
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      esLanzamiento:
+        type: boolean
+        description: '¿Es una compilación de lanzamiento?'
+        required: false
+        default: false
+      solicitarNotarizacionApple:
+        type: boolean
+        description: '¿Solicitar la notarización de Apple?'
+        required: false
+        default: false
+jobs:
+  compilar:
+    strategy:
+      matrix:
+        include:
+          - ejecutor: 'ubuntu-22.04'
+            versionQt: '5.15.2'
+            omitirComplementos: false
+          - ejecutor: 'macos-14'
+            versionQt: '6.8.3'
+            modulosQt: 'qtimageformats'
+            arquitecturaCompilacion: 'Universal'
+            omitirComplementos: false
+          - ejecutor: 'macos-14'
+            versionQt: '5.15.2'
+            sufijoSistema: '_legacy'
+            arquitecturaCompilacion: 'X64'
+            omitirComplementos: false
+          - ejecutor: 'windows-2022'
+            versionQt: '6.8.3'
+            arquitecturaQt: 'win64_msvc2022_64'
+            sufijoSistema: '_64'
+            modulosQt: 'qtimageformats'
+            omitirComplementos: false
+          - ejecutor: 'windows-2022'
+            versionQt: '6.8.3'
+            arquitecturaQt: 'win64_msvc2022_arm64_cross_compiled'
+            sufijoSistema: '_arm64'
+            modulosQt: 'qtimageformats'
+            arquitecturaCompilacion: 'Arm64'
+            omitirComplementos: false
+          - ejecutor: 'windows-2022'
+            versionQt: '5.15.2'
+            arquitecturaQt: 'win32_msvc2019'
+            sufijoSistema: '_32'
+            arquitecturaCompilacion: 'X86'
+            omitirComplementos: false
+    runs-on: ${{ matrix.ejecutor }}
+    steps:
+      - name: Configurar variables de entorno
+        shell: bash
+        run: |
+          echo "arquitecturaQt=${{ matrix.arquitecturaQt }}" >> $GITHUB_ENV
+          echo "arquitecturaCompilacion=${{ matrix.arquitecturaCompilacion }}" >> $GITHUB_ENV
+          if [ "${{ inputs.esLanzamiento }}" != "true" ]; then
+            buildNum=$(date '+%Y-%m-%d').$GITHUB_RUN_ATTEMPT
+            echo "definicionesNocturnas=NIGHTLY=$buildNum" >> $GITHUB_ENV
+            echo "sufijoNocturno=-nocturna" >> $GITHUB_ENV
+            echo "numeroCompilacion=$buildNum" >> $GITHUB_ENV
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Instalar Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ matrix.versionQt }}
+          arch: ${{ matrix.arquitecturaQt }}
+          cache: true
+          modules: ${{ matrix.modulosQt }}
+
+      - name: Compilar Nine Visor
+        shell: pwsh
+        run: dist/scripts/compilar.ps1
+
+      - name: Preparar la distribución de Nine Visor
+        env:
+          SOLICITAR_NOTARIZACION_APPLE: ${{ inputs.solicitarNotarizacionApple }}
+          APPLE_DEVID_APP_CERT_DATA: ${{ secrets.APPLE_DEVID_APP_CERT_DATA }}
+          APPLE_DEVID_APP_CERT_PASS: ${{ secrets.APPLE_DEVID_APP_CERT_PASS }}
+          APPLE_ID_USER: ${{ secrets.APPLE_ID_USER }}
+          APPLE_ID_PASS: ${{ secrets.APPLE_ID_PASS }}
+        shell: pwsh
+        run: |
+          if ("${{ matrix.omitirComplementos }}" -ne "true") {
+            & dist/scripts/descargar-complementos.ps1
+          }
+          if ($IsWindows) {
+            & dist/scripts/desplegar-windows.ps1 ${{ env.numeroCompilacion }}
+          } elseif ($IsMacOS) {
+            & dist/scripts/instalar-certificado-macos.ps1
+            bash dist/scripts/desplegar-macos.sh ${{ env.numeroCompilacion }}
+          } else {
+            bash dist/scripts/desplegar-linux.sh ${{ env.numeroCompilacion }}
+          }
+
+      - name: 'Subir artefacto'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nine Visor${{ env.sufijoNocturno }}-${{ runner.os }}${{ matrix.sufijoSistema }}-${{ env.numeroCompilacion }}
+          path: bin
+
+  lanzamiento-nocturno:
+    needs: compilar
+    if: github.ref_name == 'main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar todos los artefactos
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Listar archivos descargados
+        run: ls -l artifacts/
+
+      - name: Preparar artefactos para el lanzamiento
+        run: |
+          mkdir release_files
+          cd artifacts
+          for dir in */; do
+            zip -r "../release_files/$(basename "$dir").zip" "$dir"
+          done
+          cd ..
+          ls -l release_files/
+
+      - name: Actualizar el lanzamiento nocturno
+        uses: andelf/nightly-release@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: nightly
+          name: "Nine Visor — compilación nocturna"
+          prerelease: true
+          body: |
+            Última compilación automática de la rama principal. Puede contener errores.
+
+          files: release_files/*.zip

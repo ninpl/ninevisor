@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+	<id>io.github.ninpl.ninevisor</id>
+	<metadata_license>CC0-1.0</metadata_license>
+	<project_license>GPL-3.0-or-later</project_license>
+	<name>Nine Visor</name>
+	<summary>Visor de imágenes práctico y minimalista</summary>
+	<developer_name>ninpl</developer_name>
+	<description>
+		<p>Nine Visor es un visor de imágenes personal basado en qView. Está diseñado para mostrar imágenes con una interfaz sencilla y sin elementos innecesarios.</p>
+	</description>
+	<launchable type="desktop-id">io.github.ninpl.ninevisor.desktop</launchable>
+	<url type="homepage">https://github.com/ninpl/ninevisor</url>
+	<url type="bugtracker">https://github.com/ninpl/ninevisor/issues</url>
+	<provides>
+		<binary>ninevisor</binary>
+	</provides>
+	<content_rating type="oars-1.0" />
+</component>

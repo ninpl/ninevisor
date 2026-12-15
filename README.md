@@ -1,28 +1,20 @@
-<h1 align=center>qView</h1>
+<h1 align="center">Nine Visor</h1>
 
-<p align=center>qView is an image viewer designed with minimalism and usability in mind.</p>
+<p align="center">Visor de imágenes personal, ligero y basado en <a href="https://github.com/jurplel/qView">qView</a>.</p>
 
-<h3 align=center>
-    <a href="https://interversehq.com/qview/">Visit the website</a>
-</h3>
+<p align="center"><a href="https://github.com/ninpl/ninevisor">Código fuente y seguimiento del proyecto</a></p>
 
-<h4 align=center>
-    <a href="https://interversehq.com/qview/download">Downloads</a> |
-    <a href="https://interversehq.com/qview/changelog">Changelog</a> | <a href="https://interversehq.com/discord">Discord</a>
-</h4>
+## Compilar
 
-<p align=center>
-    <a href="https://interversehq.com/qview/download">
-        <img alt="Downloads shield" src="https://img.shields.io/github/downloads/jurplel/qview/total?color=blue&style=flat-square">
-    </a>
-    <a href="https://aur.archlinux.org/packages/qview/">
-        <img alt="AUR shield" src="https://img.shields.io/aur/version/qview?style=flat-square">
-    </a>
-    <a href="https://formulae.brew.sh/cask/qview">
-        <img alt="Homebrew cask shield" src="https://img.shields.io/homebrew/cask/v/qview?style=flat-square">
-    </a>
-</p>
+Nine Visor usa CMake, C++14 y Qt 5 o Qt 6. Para compilar:
 
-<p align=center>
-    <img alt="Screenshot" src="https://interversehq.com/qview/assets/img/screenshot3.png">
-</p>
+```sh
+cmake -S . -B build
+cmake --build build
+```
+
+La opción `BUILD_TESTS` permite incluir las pruebas disponibles.
+
+## Créditos y licencia
+
+Nine Visor es un fork personal de [qView](https://github.com/jurplel/qView), creado por jurplel y sus colaboradores. Se conservan sus avisos de autoría y la licencia GPL-3.0; consulta [LICENSE](LICENSE).

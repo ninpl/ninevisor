@@ -1,2 +1,1 @@
-# Windows setups
-Use Inno setup and put qView32.exe and/or qView64.exe here to build the installers. You will have to rename the executable from it's original name (qView.exe)
+Usa Inno Setup y coloca aquí `NineVisor32.exe` y/o `NineVisor64.exe` para generar los instaladores. Si los ejecutables tienen otro nombre, cámbialo antes de crear el instalador.

@@ -1,6 +1,6 @@
-#include "mainwindow.h"
-#include "qvapplication.h"
-#include "qvwin32functions.h"
+#include "ventanaprincipal.h"
+#include "aplicacion.h"
+#include "funcioneswindows.h"
 
 #include <QCommandLineParser>
 #include <QThreadPool>
@@ -10,10 +10,10 @@ int main(int argc, char *argv[])
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
     QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
 #endif
-    QCoreApplication::setOrganizationName("qView");
-    QCoreApplication::setApplicationName("qView");
+    QCoreApplication::setOrganizationName("Nine Visor");
+    QCoreApplication::setApplicationName("Nine Visor");
     QCoreApplication::setApplicationVersion(QString::number(VERSION));
-    QVApplication app(argc, argv);
+    Aplicacion app(argc, argv);
 
     QCommandLineParser parser;
     parser.addHelpOption();
@@ -27,14 +27,14 @@ int main(int argc, char *argv[])
     // converted differently in argv versus the value Qt is comparing with (__argv). This makes Qt
     // incorrectly think the data was changed, and it skips fetching unicode arguments from the API.
     // https://bugreports.qt.io/browse/QTBUG-125380
-    parser.process(QVWin32Functions::getCommandLineArgs());
+    parser.process(FuncionesWindows::obtenerArgumentosLineaComandos());
 #else
     parser.process(app);
 #endif
 
-    auto *window = QVApplication::newWindow();
+    auto *window = Aplicacion::nuevaVentana();
     if (!parser.positionalArguments().isEmpty())
-        QVApplication::openFile(window, parser.positionalArguments().constFirst(), true);
+        Aplicacion::abrirArchivo(window, parser.positionalArguments().constFirst(), true);
 
     const int ret = QApplication::exec();
     // Background tasks create QPixmaps; they must finish while the application object still exists.

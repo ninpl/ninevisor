@@ -1,0 +1,1200 @@
+#include "ventanaprincipal.h"
+#include "ui_ventanaprincipal.h"
+#include "aplicacion.h"
+#include "funcionescocoa.h"
+#include "dialogorenombrar.h"
+
+#include <QFileDialog>
+#include <QMessageBox>
+#include <QString>
+#include <QGraphicsPixmapItem>
+#include <QPixmap>
+#include <QClipboard>
+#include <QCoreApplication>
+#include <QFileSystemWatcher>
+#include <QProcess>
+#include <QDesktopServices>
+#include <QContextMenuEvent>
+#include <QMovie>
+#include <QImageWriter>
+#include <QSettings>
+#include <QStyle>
+#include <QIcon>
+#include <QMimeDatabase>
+#include <QScreen>
+#include <QCursor>
+#include <QInputDialog>
+#include <QProgressDialog>
+#include <QFutureWatcher>
+#include <QtConcurrent/QtConcurrentRun>
+#include <QMenu>
+#include <QWindow>
+#include <QNetworkRequest>
+#include <QNetworkReply>
+#include <QTemporaryFile>
+
+VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QMainWindow(parent), ui(new Ui::VentanaPrincipal)
+{
+    ui->setupUi(this);
+    setAttribute(Qt::WA_DeleteOnClose);
+    setAttribute(Qt::WA_OpaquePaintEvent);
+
+#if defined COCOA_LOADED && QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    // Allow the titlebar to overlap widgets with full size content view
+    setAttribute(Qt::WA_ContentsMarginsRespectsSafeArea, false);
+    centralWidget()->setAttribute(Qt::WA_ContentsMarginsRespectsSafeArea, false);
+#endif
+
+    // Initialize variables
+    justLaunchedWithImage = false;
+    storedWindowState = Qt::WindowNoState;
+
+    // Initialize graphicsviewkDefaultBufferAlignment
+    graphicsView = new VistaGrafica(this);
+    centralWidget()->layout()->addWidget(graphicsView);
+
+    // Hide fullscreen label by default
+    ui->fullscreenLabel->hide();
+
+    // Connect graphicsview signals
+    connect(graphicsView, &VistaGrafica::archivoCambiado, this, &VentanaPrincipal::archivoCambiado);
+    connect(graphicsView, &VistaGrafica::elementoImagenCargadaActualizado, this,
+            &VentanaPrincipal::establecerTamanoVentana);
+    connect(graphicsView, &VistaGrafica::cancelarPresentacion, this, &VentanaPrincipal::cancelarPresentacion);
+
+    // Initialize escape shortcut
+    escShortcut = new QShortcut(Qt::Key_Escape, this);
+    connect(escShortcut, &QShortcut::activated, this, [this]() {
+        if (windowState().testFlag(Qt::WindowFullScreen))
+            alternarPantallaCompleta();
+    });
+
+    // Enable drag&dropping
+    setAcceptDrops(true);
+
+    // Make info dialog object
+    info = new DialogoInformacion(this);
+
+    // Timer for slideshow
+    slideshowTimer = new QTimer(this);
+    connect(slideshowTimer, &QTimer::timeout, this, &VentanaPrincipal::accionPresentacion);
+
+    // Context menu
+    auto &actionManager = aplicacionActual->obtenerGestorAcciones();
+
+    contextMenu = new QMenu(this);
+
+    actionManager.agregarClonAccion(contextMenu, "open");
+    actionManager.agregarClonAccion(contextMenu, "openurl");
+    contextMenu->addMenu(actionManager.crearMenuRecientes(true, contextMenu));
+    contextMenu->addMenu(actionManager.crearMenuAbrirCon(contextMenu));
+    actionManager.agregarClonAccion(contextMenu, "opencontainingfolder");
+    actionManager.agregarClonAccion(contextMenu, "showfileinfo");
+    contextMenu->addSeparator();
+    actionManager.agregarClonAccion(contextMenu, "rename");
+    actionManager.agregarClonAccion(contextMenu, "delete");
+    contextMenu->addSeparator();
+    actionManager.agregarClonAccion(contextMenu, "nextfile");
+    actionManager.agregarClonAccion(contextMenu, "previousfile");
+    contextMenu->addSeparator();
+    contextMenu->addMenu(actionManager.crearMenuVista(true, contextMenu));
+    contextMenu->addMenu(actionManager.crearMenuHerramientas(true, contextMenu));
+    contextMenu->addMenu(actionManager.crearMenuAyuda(true, contextMenu));
+
+    connect(contextMenu, &QMenu::triggered, this, [this](QAction *triggeredAction) {
+        GestorAcciones::accionActivada(triggeredAction, this);
+    });
+
+    // Initialize menubar
+    setMenuBar(actionManager.crearBarraMenu(this));
+    // Stop actions conflicting with the window's actions
+    const auto menubarActions = GestorAcciones::obtenerAccionesAnidadas(menuBar()->actions());
+    for (auto action : menubarActions) {
+        action->setShortcutContext(Qt::WidgetShortcut);
+    }
+    connect(menuBar(), &QMenuBar::triggered, this, [this](QAction *triggeredAction) {
+        GestorAcciones::accionActivada(triggeredAction, this);
+    });
+
+    // Add all actions to this window so keyboard shortcuts are always triggered
+    // using virtual menu to hold them so i can connect to the triggered signal
+    virtualMenu = new QMenu(this);
+    const auto &actionKeys = actionManager.obtenerCatalogoAcciones().keys();
+    for (const QString &key : actionKeys) {
+        actionManager.agregarClonAccion(virtualMenu, key);
+    }
+    addActions(virtualMenu->actions());
+    connect(virtualMenu, &QMenu::triggered, this, [this](QAction *triggeredAction) {
+        GestorAcciones::accionActivada(triggeredAction, this);
+    });
+
+    // Enable actions related to having a window
+    deshabilitarAcciones();
+
+    // Connect functions to application components
+    connect(&aplicacionActual->obtenerGestorAtajos(), &GestorAtajos::atajosActualizados, this,
+            &VentanaPrincipal::atajosActualizados);
+    connect(&aplicacionActual->obtenerGestorConfiguracion(), &GestorConfiguracion::configuracionActualizada, this,
+            &VentanaPrincipal::configuracionActualizada);
+    configuracionActualizada();
+    atajosActualizados();
+
+    // Timer for delayed-load Open With menu
+    populateOpenWithTimer = new QTimer(this);
+    populateOpenWithTimer->setSingleShot(true);
+    populateOpenWithTimer->setInterval(250);
+    connect(populateOpenWithTimer, &QTimer::timeout, this,
+            &VentanaPrincipal::solicitarRellenarMenuAbrirCon);
+
+    // Connection for open with menu population futurewatcher
+    connect(&openWithFutureWatcher, &QFutureWatcher<QList<AbrirCon::ElementoAplicacion>>::finished, this,
+            [this]() { rellenarMenuAbrirCon(openWithFutureWatcher.result()); });
+
+    // Cargar la geometría de la ventana
+    QSettings settings;
+    restoreGeometry(settings.value("geometry").toByteArray());
+
+    // Show welcome dialog on first launch
+    if (!settings.value("firstlaunch", false).toBool()) {
+        settings.setValue("firstlaunch", true);
+        settings.setValue("configversion", VERSION);
+        aplicacionActual->abrirDialogoBienvenida(this);
+    }
+}
+
+VentanaPrincipal::~VentanaPrincipal()
+{
+    delete ui;
+}
+
+bool VentanaPrincipal::event(QEvent *event)
+{
+    if (event->type() == QEvent::WindowActivate) {
+        aplicacionActual->agregarVentanaActiva(this);
+    }
+    return QMainWindow::event(event);
+}
+
+void VentanaPrincipal::contextMenuEvent(QContextMenuEvent *event)
+{
+    QMainWindow::contextMenuEvent(event);
+
+    // Show native menu on macOS with cocoa framework loaded
+#ifdef COCOA_LOADED
+    // On regular context menu, recents submenu updates right before it is shown.
+    // The native cocoa menu does not update elements until the entire menu is reopened, so we
+    // update first
+    aplicacionActual->obtenerGestorAcciones().cargarListaRecientes();
+    FuncionesCocoa::mostrarMenu(contextMenu, event->pos(), windowHandle());
+#else
+    contextMenu->popup(event->globalPos());
+#endif
+}
+
+void VentanaPrincipal::showEvent(QShowEvent *event)
+{
+#ifdef COCOA_LOADED
+    // Enable full size content view. With some Qt versions, this can break its restoreGeometry
+    // functionality even if we enable this after. Presumably restoreGeometry saves data for
+    // further processing after the window is shown, hence the timer here to queue this on the
+    // event loop and run after that processing happens.
+    QTimer::singleShot(
+            0, this, [this]() { FuncionesCocoa::establecerVistaContenidoCompleta(windowHandle(), true); });
+#endif
+
+    if (!menuBar()->sizeHint().isEmpty()) {
+        ui->fullscreenLabel->setMargin(0);
+        ui->fullscreenLabel->setMinimumHeight(menuBar()->sizeHint().height());
+    }
+
+    QMainWindow::showEvent(event);
+}
+
+void VentanaPrincipal::closeEvent(QCloseEvent *event)
+{
+#ifdef COCOA_LOADED
+    // Full size content view can confuse saveGeometry, making it think the window is taller than
+    // it really is, so the restored window ends up taller. Turn it off before saving geometry.
+    FuncionesCocoa::establecerVistaContenidoCompleta(windowHandle(), false);
+#endif
+
+    QSettings settings;
+    settings.setValue("geometry", saveGeometry());
+
+    aplicacionActual->quitarVentanaActiva(this);
+    aplicacionActual->obtenerGestorAcciones().dejarDeSeguirAccionesClonadas(contextMenu);
+    aplicacionActual->obtenerGestorAcciones().dejarDeSeguirAccionesClonadas(menuBar());
+    aplicacionActual->obtenerGestorAcciones().dejarDeSeguirAccionesClonadas(virtualMenu);
+
+    QMainWindow::closeEvent(event);
+}
+
+void VentanaPrincipal::changeEvent(QEvent *event)
+{
+    if (event->type() == QEvent::WindowStateChange) {
+        const auto *changeEvent = static_cast<QWindowStateChangeEvent *>(event);
+        if (windowState().testFlag(Qt::WindowFullScreen)
+            != changeEvent->oldState().testFlag(Qt::WindowFullScreen))
+            pantallaCompletaCambiada();
+    }
+
+    QMainWindow::changeEvent(event);
+}
+
+void VentanaPrincipal::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::MouseButton::BackButton)
+        archivoAnterior();
+    else if (event->button() == Qt::MouseButton::ForwardButton)
+        archivoSiguiente();
+    else if (event->button() == Qt::MouseButton::MiddleButton)
+        restablecerZoom();
+
+    QMainWindow::mousePressEvent(event);
+}
+
+void VentanaPrincipal::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::MouseButton::LeftButton)
+        alternarPantallaCompleta();
+    QMainWindow::mouseDoubleClickEvent(event);
+}
+
+void VentanaPrincipal::paintEvent(QPaintEvent *event)
+{
+    Q_UNUSED(event);
+
+    QPainter painter(this);
+
+    const QColor &backgroundColor =
+            customBackgroundColor.isValid() ? customBackgroundColor : painter.background().color();
+
+    // Find the top of the viewport to account for the menu bar if it's inside the window
+    // and/or the label that displays titlebar text in full screen mode.
+    const int viewportY = graphicsView->mapTo(this, QPoint()).y();
+    // On macOS, part of the viewport may be additionally covered with the window's translucent
+    // titlebar due to full size content view.
+    const int unobscuredViewportY = qMax(obtenerSolapamientoBarraTitulo(), viewportY);
+
+    // Erase the area above the viewport, i.e. fill it with the painter's default color.
+    const QRect headerRect = QRect(0, 0, width(), viewportY);
+    if (headerRect.isValid()) {
+        painter.eraseRect(headerRect);
+    }
+
+    // Fill the viewport with the background color.
+    const QRect viewportRect = rect().adjusted(0, viewportY, 0, 0);
+    if (viewportRect.isValid()) {
+        painter.fillRect(viewportRect, backgroundColor);
+    }
+
+    // If there's an error message, draw it centered inside the unobscured area of the viewport.
+    const QRect unobscuredViewportRect = rect().adjusted(0, unobscuredViewportY, 0, 0);
+    if (obtenerDetallesArchivoActual().errorData.hasError && unobscuredViewportRect.isValid()) {
+        const NucleoImagen::ErrorData &errorData = obtenerDetallesArchivoActual().errorData;
+        const QString errorMessage =
+                tr("Error occurred opening\n%3\n%2 (Error %1)")
+                        .arg(QString::number(errorData.errorNum), errorData.errorString,
+                             obtenerDetallesArchivoActual().fileInfo.fileName());
+        painter.setFont(font());
+        painter.setPen(Aplicacion::obtenerLuminosidadPercibida(backgroundColor) > 0.5 ? Qt::black
+                                                                                    : Qt::white);
+        painter.drawText(unobscuredViewportRect, errorMessage, QTextOption(Qt::AlignCenter));
+    }
+    QMainWindow::paintEvent(event);
+}
+
+void VentanaPrincipal::pantallaCompletaCambiada()
+{
+    const bool isFullscreen = windowState().testFlag(Qt::WindowFullScreen);
+    const auto fullscreenActions =
+            aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion("fullscreen", this);
+    for (const auto &fullscreenAction : fullscreenActions) {
+        fullscreenAction->setText(isFullscreen ? tr("Exit F&ull Screen")
+                                               : tr("Enter F&ull Screen"));
+        fullscreenAction->setIcon(isFullscreen ? QIcon::fromTheme("view-restore")
+                                               : QIcon::fromTheme("view-fullscreen"));
+    }
+    ui->fullscreenLabel->setVisible(
+            isFullscreen
+            && aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(GestorConfiguracion::Preferencia::FullScreenDetails));
+}
+
+void VentanaPrincipal::abrirArchivo(const QString &fileName)
+{
+    graphicsView->cargarArchivo(fileName);
+    cancelarPresentacion();
+}
+
+void VentanaPrincipal::configuracionActualizada()
+{
+    auto &settingsManager = aplicacionActual->obtenerGestorConfiguracion();
+
+    actualizarTituloVentana();
+
+    // Cache custom background color since we read it in paintEvent
+    customBackgroundColor = settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::BgColorEnabled)
+            ? QColor(settingsManager.obtenerTexto(GestorConfiguracion::Preferencia::BgColor))
+            : QColor();
+
+    // menubarenabled
+    bool menuBarEnabled = settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::MenuBarEnabled);
+#ifdef Q_OS_MACOS
+    // Menu bar is effectively always enabled on macOS
+    menuBarEnabled = true;
+#endif
+    menuBar()->setVisible(menuBarEnabled);
+
+#ifdef COCOA_LOADED
+    // titlebaralwaysdark/hidetitlebar
+    FuncionesCocoa::establecerTranslucidez(
+            settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::HideTitlebar),
+            settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::ForceDarkMode), windowHandle());
+    // quitonlastwindow
+    aplicacionActual->setQuitOnLastWindowClosed(
+            settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::QuitOnLastWindow));
+#endif
+
+    // slideshow timer
+    slideshowTimer->setInterval(static_cast<int>(
+            settingsManager.obtenerDecimal(GestorConfiguracion::Preferencia::SlideshowTimer) * 1000));
+
+    ui->fullscreenLabel->setVisible(
+            settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::FullScreenDetails)
+            && windowState().testFlag(Qt::WindowFullScreen));
+
+    establecerTamanoVentana();
+
+    // repaint in case background color changed
+    update();
+}
+
+void VentanaPrincipal::atajosActualizados()
+{
+    // If esc is not used in a shortcut, let it exit fullscreen
+    escShortcut->setKey(Qt::Key_Escape);
+
+    const auto &actionLibrary = aplicacionActual->obtenerGestorAcciones().obtenerCatalogoAcciones();
+    for (const auto &action : actionLibrary) {
+        if (action->shortcuts().contains(QKeySequence(Qt::Key_Escape))) {
+            escShortcut->setKey({});
+            break;
+        }
+    }
+}
+
+void VentanaPrincipal::abrirReciente(int i)
+{
+    auto recentsList = aplicacionActual->obtenerGestorAcciones().obtenerListaRecientes();
+    graphicsView->cargarArchivo(recentsList.value(i).filePath);
+    cancelarPresentacion();
+}
+
+void VentanaPrincipal::archivoCambiado()
+{
+    populateOpenWithTimer->start();
+    deshabilitarAcciones();
+
+    if (info->isVisible())
+        actualizarPropiedades();
+    actualizarTituloVentana();
+    actualizarRutaArchivoVentana();
+
+    // repaint to handle error message
+    update();
+}
+
+void VentanaPrincipal::deshabilitarAcciones()
+{
+    const auto &actionLibrary = aplicacionActual->obtenerGestorAcciones().obtenerCatalogoAcciones();
+    for (const auto &action : actionLibrary) {
+        const auto &data = action->data().toStringList();
+        const auto &clonesOfAction =
+                aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion(data.first(), this);
+
+        // Enable this window's actions when a file is loaded
+        if (data.last().contains("disable")) {
+            for (const auto &clone : clonesOfAction) {
+                const auto &cloneData = clone->data().toStringList();
+                if (cloneData.last() == "disable") {
+                    clone->setEnabled(obtenerDetallesArchivoActual().isPixmapLoaded);
+                } else if (cloneData.last() == "gifdisable") {
+                    clone->setEnabled(obtenerDetallesArchivoActual().isMovieLoaded);
+                } else if (cloneData.last() == "undodisable") {
+                    clone->setEnabled(!lastDeletedFiles.isEmpty()
+                                      && !lastDeletedFiles.top().pathInTrash.isEmpty());
+                } else if (cloneData.last() == "folderdisable") {
+                    clone->setEnabled(!obtenerDetallesArchivoActual().folderFileInfoList.isEmpty());
+                } else if (cloneData.last() == "windowdisable") {
+                    clone->setEnabled(true);
+                }
+            }
+        }
+    }
+
+    const auto &openWithMenus = aplicacionActual->obtenerGestorAcciones().obtenerClonesMenu("openwith", this);
+    for (const auto &menu : openWithMenus) {
+        menu->setEnabled(obtenerDetallesArchivoActual().isPixmapLoaded);
+    }
+}
+
+void VentanaPrincipal::solicitarRellenarMenuAbrirCon()
+{
+    const QString curFilePath = obtenerDetallesArchivoActual().fileInfo.absoluteFilePath();
+    openWithFutureWatcher.setFuture(QtConcurrent::run(
+            [curFilePath] { return AbrirCon::obtenerAplicacionesDisponibles(curFilePath); }));
+}
+
+void VentanaPrincipal::rellenarMenuAbrirCon(const QList<AbrirCon::ElementoAplicacion> openWithItems)
+{
+    for (int i = 0; i < aplicacionActual->obtenerGestorAcciones().obtenerLongitudMaxAbrirCon(); i++) {
+        const auto clonedActions = aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion(
+                "openwith" + QString::number(i), this);
+        for (const auto &action : clonedActions) {
+            // If we are within the bounds of the open with list
+            if (i < openWithItems.length()) {
+                auto openWithItem = openWithItems.value(i);
+
+                action->setVisible(true);
+                action->setIconVisibleInMenu(
+                        false); // Hide icon temporarily to speed up updates in certain cases
+                action->setText(openWithItem.name);
+                if (!openWithItem.iconName.isEmpty())
+                    action->setIcon(QIcon::fromTheme(openWithItem.iconName));
+                else
+                    action->setIcon(openWithItem.icon);
+                auto data = action->data().toList();
+                data.replace(1, QVariant::fromValue(openWithItem));
+                action->setData(data);
+                action->setIconVisibleInMenu(true);
+            } else {
+                action->setVisible(false);
+            }
+        }
+    }
+}
+
+void VentanaPrincipal::actualizarPropiedades()
+{
+    int value4;
+    if (obtenerDetallesArchivoActual().isMovieLoaded)
+        value4 = graphicsView->obtenerAnimacionCargada().frameCount();
+    else
+        value4 = 0;
+    info->establecerInformacion(obtenerDetallesArchivoActual().fileInfo, obtenerDetallesArchivoActual().baseImageSize.width(),
+                  obtenerDetallesArchivoActual().baseImageSize.height(), value4);
+}
+
+void VentanaPrincipal::actualizarTituloVentana()
+{
+    QString newString = "Nine Visor";
+    if (obtenerDetallesArchivoActual().fileInfo.isFile()) {
+        switch (aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::TitleBarMode)) {
+        case 1: {
+            newString = obtenerDetallesArchivoActual().fileInfo.fileName();
+            break;
+        }
+        case 2: {
+            newString = QString::number(obtenerDetallesArchivoActual().loadedIndexInFolder + 1);
+            newString += "/" + QString::number(obtenerDetallesArchivoActual().folderFileInfoList.count());
+            newString += " - " + obtenerDetallesArchivoActual().fileInfo.fileName();
+            break;
+        }
+        case 3: {
+            newString = QString::number(obtenerDetallesArchivoActual().loadedIndexInFolder + 1);
+            newString += "/" + QString::number(obtenerDetallesArchivoActual().folderFileInfoList.count());
+            newString += " - " + obtenerDetallesArchivoActual().fileInfo.fileName();
+            if (!obtenerDetallesArchivoActual().errorData.hasError) {
+                newString += " - " + QString::number(obtenerDetallesArchivoActual().baseImageSize.width());
+                newString += "x" + QString::number(obtenerDetallesArchivoActual().baseImageSize.height());
+                newString +=
+                        " - " + DialogoInformacion::formatearBytes(obtenerDetallesArchivoActual().fileInfo.size());
+            }
+            newString += " - Nine Visor";
+            break;
+        }
+        }
+    }
+
+    setWindowTitle(newString);
+
+    // Update fullscreen label to titlebar text as well
+    ui->fullscreenLabel->setText(newString);
+}
+
+void VentanaPrincipal::actualizarRutaArchivoVentana()
+{
+    if (!windowHandle())
+        return;
+
+    const bool shouldPopulate = obtenerDetallesArchivoActual().isPixmapLoaded;
+    windowHandle()->setFilePath(shouldPopulate ? obtenerDetallesArchivoActual().fileInfo.absoluteFilePath()
+                                               : "");
+}
+
+void VentanaPrincipal::establecerTamanoVentana()
+{
+    if (!obtenerDetallesArchivoActual().isPixmapLoaded)
+        return;
+
+    // comprobar if the program is configured to resize the window
+    int windowResizeMode =
+            aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::WindowResizeMode);
+    if (!(windowResizeMode == 2 || (windowResizeMode == 1 && justLaunchedWithImage)))
+        return;
+
+    justLaunchedWithImage = false;
+
+    // comprobar if window is maximized or fullscreened
+    if (windowState().testFlag(Qt::WindowMaximized) || windowState().testFlag(Qt::WindowFullScreen))
+        return;
+
+    qreal minWindowResizedPercentage =
+            aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::MinWindowResizedPercentage)
+            / 100.0;
+    qreal maxWindowResizedPercentage =
+            aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::MaxWindowResizedPercentage)
+            / 100.0;
+
+    QSize imageSize = obtenerDetallesArchivoActual().loadedPixmapSize;
+    imageSize -= QSize(4, 4);
+
+    // Try to grab the current screen
+    QScreen *currentScreen = screenContaining(frameGeometry());
+
+    // makeshift validity comprobar
+    bool screenValid = QGuiApplication::screens().contains(currentScreen);
+    // Use first screen as fallback
+    if (!screenValid)
+        currentScreen = QGuiApplication::screens().at(0);
+
+    QSize extraWidgetsSize{ 0, 0 };
+
+    if (menuBar()->isVisible())
+        extraWidgetsSize.rheight() += menuBar()->height();
+
+    const int titlebarOverlap = obtenerSolapamientoBarraTitulo();
+    if (titlebarOverlap != 0)
+        extraWidgetsSize.rheight() += titlebarOverlap;
+
+    const QSize windowFrameSize = frameGeometry().size() - geometry().size();
+    const QSize hardLimitSize = currentScreen->availableSize() - windowFrameSize - extraWidgetsSize;
+    const QSize screenSize = currentScreen->size();
+    const QSize minWindowSize = (screenSize * minWindowResizedPercentage).boundedTo(hardLimitSize);
+    const QSize maxWindowSize = (screenSize * maxWindowResizedPercentage).boundedTo(hardLimitSize);
+
+    if (imageSize.width() < minWindowSize.width() && imageSize.height() < minWindowSize.height()) {
+        imageSize.scale(minWindowSize, Qt::KeepAspectRatio);
+    } else if (imageSize.width() > maxWindowSize.width()
+               || imageSize.height() > maxWindowSize.height()) {
+        imageSize.scale(maxWindowSize, Qt::KeepAspectRatio);
+    }
+
+    // Windows reports the wrong minimum width, so we constrain the image size relative to the dpi
+    // to stop weirdness with tiny images
+#ifdef Q_OS_WIN
+    auto minimumImageSize = QSize(qRound(logicalDpiX() * 1.5), logicalDpiY() / 2);
+    if (imageSize.boundedTo(minimumImageSize) == imageSize)
+        imageSize = minimumImageSize;
+#endif
+
+    // Match center after new geometry
+    // This is smoother than a single geometry set for some reason
+    QRect oldRect = geometry();
+    resize(imageSize + extraWidgetsSize);
+    QRect newRect = geometry();
+    newRect.moveCenter(oldRect.center());
+
+    // Ensure titlebar is not above or below the available screen area
+    const QRect availableScreenRect = currentScreen->availableGeometry();
+    const int topFrameHeight = geometry().top() - frameGeometry().top();
+    const int windowMinY = availableScreenRect.top() + topFrameHeight;
+    const int windowMaxY =
+            availableScreenRect.top() + availableScreenRect.height() - titlebarOverlap;
+    if (newRect.top() < windowMinY)
+        newRect.moveTop(windowMinY);
+    if (newRect.top() > windowMaxY)
+        newRect.moveTop(windowMaxY);
+
+    setGeometry(newRect);
+}
+
+// Initially copied from Qt source code (QGuiApplication::screenAt) and then customized
+QScreen *VentanaPrincipal::screenContaining(const QRect &rect)
+{
+    QScreen *bestScreen = nullptr;
+    int bestScreenArea = 0;
+    QVarLengthArray<const QScreen *, 8> visitedScreens;
+    const auto screens = QGuiApplication::screens();
+    for (const QScreen *screen : screens) {
+        if (visitedScreens.contains(screen))
+            continue;
+        // The virtual siblings include the screen itself, so iterate directly
+        const auto siblings = screen->virtualSiblings();
+        for (QScreen *sibling : siblings) {
+            const QRect intersect = sibling->geometry().intersected(rect);
+            const int area = intersect.width() * intersect.height();
+            if (area > bestScreenArea) {
+                bestScreen = sibling;
+                bestScreenArea = area;
+            }
+            visitedScreens.append(sibling);
+        }
+    }
+    return bestScreen;
+}
+
+bool VentanaPrincipal::obtenerImagenCargada() const
+{
+    return obtenerDetallesArchivoActual().isPixmapLoaded;
+}
+
+void VentanaPrincipal::establecerInicioConImagen(bool value)
+{
+    justLaunchedWithImage = value;
+}
+
+void VentanaPrincipal::abrirDireccion(const QUrl &url)
+{
+    if (!url.isValid()) {
+        QMessageBox::critical(this, tr("Error"), tr("Error: URL is invalid"));
+        return;
+    }
+
+    auto request = QNetworkRequest(url);
+    auto *reply = networkAccessManager.get(request);
+    auto *progressDialog = new QProgressDialog(tr("Downloading image..."), tr("Cancel"), 0, 100);
+    progressDialog->setWindowFlag(Qt::WindowContextHelpButtonHint, false);
+    progressDialog->setAutoClose(false);
+    progressDialog->setAutoReset(false);
+    progressDialog->setWindowTitle(tr("Open URL..."));
+    progressDialog->open();
+
+    connect(progressDialog, &QProgressDialog::canceled, reply, [reply] { reply->abort(); });
+
+    connect(reply, &QNetworkReply::downloadProgress, progressDialog,
+            [progressDialog](qreal bytesReceived, qreal bytesTotal) {
+                auto percent = (bytesReceived / bytesTotal) * 100;
+                progressDialog->setValue(qRound(percent));
+            });
+
+    connect(reply, &QNetworkReply::finished, progressDialog, [progressDialog, reply, this] {
+        if (reply->error()) {
+            progressDialog->close();
+            QMessageBox::critical(this, tr("Error"),
+                                  tr("Error ") + QString::number(reply->error()) + ": "
+                                          + reply->errorString());
+
+            progressDialog->deleteLater();
+            return;
+        }
+
+        progressDialog->setMaximum(0);
+
+        auto *tempFile = new QTemporaryFile(this);
+        tempFile->setFileTemplate(QDir::tempPath() + "/" + aplicacionActual->applicationName()
+                                  + ".XXXXXX.png");
+
+        auto *saveFutureWatcher = new QFutureWatcher<bool>();
+        connect(saveFutureWatcher, &QFutureWatcher<bool>::finished, this,
+                [progressDialog, tempFile, saveFutureWatcher, this]() {
+                    progressDialog->close();
+                    if (saveFutureWatcher->result()) {
+                        if (tempFile->open()) {
+                            abrirArchivo(tempFile->fileName());
+                        }
+                    } else {
+                        QMessageBox::critical(this, tr("Error"), tr("Error: Invalid image"));
+                        tempFile->deleteLater();
+                    }
+                    progressDialog->deleteLater();
+                    saveFutureWatcher->deleteLater();
+                });
+
+        saveFutureWatcher->setFuture(QtConcurrent::run([reply, tempFile] {
+            return QImage::fromData(reply->readAll()).save(tempFile, "png");
+        }));
+    });
+}
+
+void VentanaPrincipal::seleccionarDireccion()
+{
+    auto inputDialog = new QInputDialog(this);
+    inputDialog->setWindowTitle(tr("Open URL..."));
+    inputDialog->setLabelText(tr("URL of a supported image file:"));
+    inputDialog->resize(350, inputDialog->height());
+    inputDialog->setWindowFlag(Qt::WindowContextHelpButtonHint, false);
+    connect(inputDialog, &QInputDialog::finished, this, [inputDialog, this](int result) {
+        if (result) {
+            const auto url = QUrl(inputDialog->textValue());
+            abrirDireccion(url);
+        }
+        inputDialog->deleteLater();
+    });
+    inputDialog->open();
+}
+
+void VentanaPrincipal::recargarArchivo()
+{
+    graphicsView->recargarArchivo();
+}
+
+void VentanaPrincipal::abrirCon(const AbrirCon::ElementoAplicacion &openWithItem)
+{
+    AbrirCon::abrirCon(obtenerDetallesArchivoActual().fileInfo.absoluteFilePath(), openWithItem);
+}
+
+void VentanaPrincipal::abrirCarpetaContenedora()
+{
+    if (!obtenerDetallesArchivoActual().isPixmapLoaded)
+        return;
+
+    const QFileInfo selectedFileInfo = obtenerDetallesArchivoActual().fileInfo;
+
+#ifdef Q_OS_WIN
+    QProcess::startDetached(
+            "explorer",
+            QStringList() << "/select,"
+                          << QDir::toNativeSeparators(selectedFileInfo.absoluteFilePath()));
+#elif defined Q_OS_MACOS
+    QProcess::execute("open", QStringList() << "-R" << selectedFileInfo.absoluteFilePath());
+#else
+    QDesktopServices::openUrl(QUrl::fromLocalFile(selectedFileInfo.absolutePath()));
+#endif
+}
+
+void VentanaPrincipal::mostrarInformacionArchivo()
+{
+    actualizarPropiedades();
+    info->show();
+    info->raise();
+}
+
+void VentanaPrincipal::preguntarEliminarArchivo(bool permanent)
+{
+    if (!permanent && !aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(GestorConfiguracion::Preferencia::AskDelete)) {
+        eliminarArchivo(permanent);
+        return;
+    }
+
+    const QFileInfo &fileInfo = obtenerDetallesArchivoActual().fileInfo;
+    const QString fileName = obtenerDetallesArchivoActual().fileInfo.fileName();
+
+    if (!fileInfo.isWritable()) {
+        QMessageBox::critical(
+                this, tr("Error"),
+                tr("Can't delete %1:\nNo write permission or file is read-only.").arg(fileName));
+        return;
+    }
+
+    QString messageText;
+    if (permanent) {
+        messageText = tr("Are you sure you want to delete %1 permanently? This can't be undone.")
+                              .arg(fileName);
+    } else {
+#ifdef Q_OS_WIN
+        messageText = tr("Are you sure you want to move %1 to the Recycle Bin?").arg(fileName);
+#else
+        messageText = tr("Are you sure you want to move %1 to the Trash?").arg(fileName);
+#endif
+    }
+
+    auto *msgBox = new QMessageBox(QMessageBox::Question, tr("Delete"), messageText,
+                                   QMessageBox::Yes | QMessageBox::No, this);
+    if (!permanent)
+        msgBox->setCheckBox(new QCheckBox(tr("Do not ask again")));
+
+    connect(msgBox, &QMessageBox::finished, this, [this, msgBox, permanent](int result) {
+        if (result != QMessageBox::Yes)
+            return;
+
+        if (!permanent) {
+            QSettings settings;
+            settings.beginGroup("options");
+            settings.setValue("askdelete", !msgBox->checkBox()->isChecked());
+            aplicacionActual->obtenerGestorConfiguracion().cargarConfiguracion();
+        }
+        this->eliminarArchivo(permanent);
+    });
+
+    msgBox->open();
+}
+
+void VentanaPrincipal::eliminarArchivo(bool permanent)
+{
+    const QFileInfo &fileInfo = obtenerDetallesArchivoActual().fileInfo;
+    const QString filePath = fileInfo.absoluteFilePath();
+    const QString fileName = fileInfo.fileName();
+
+    graphicsView->cerrarImagen();
+
+    bool success;
+    QString trashFilePath;
+    if (permanent) {
+        success = QFile::remove(filePath);
+    } else {
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
+        QFile file(filePath);
+        success = file.moveToTrash();
+        if (success)
+            trashFilePath = file.fileName();
+#elif defined Q_OS_MACOS && COCOA_LOADED
+        QString trashedFile = FuncionesCocoa::eliminarArchivo(filePath);
+        success = !trashedFile.isEmpty();
+        if (success)
+            trashFilePath = QUrl(trashedFile).toLocalFile(); // remove file:// protocol
+#elif defined Q_OS_UNIX && !defined Q_OS_MACOS
+        trashFilePath = eliminarArchivoAlternativoLinux(filePath, false);
+        success = !trashFilePath.isEmpty();
+#else
+        QMessageBox::critical(this, tr("Not Supported"),
+                              tr("This program was compiled with an old version of Qt and this "
+                                 "feature is not available.\n"
+                                 "If you see this message, please report a bug!"));
+
+        return;
+#endif
+    }
+
+    if (!success || QFile::exists(filePath)) {
+        abrirArchivo(filePath);
+        QMessageBox::critical(this, tr("Error"), tr("Can't delete %1.").arg(fileName));
+        return;
+    }
+
+    auto afterDelete = aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::AfterDelete);
+    if (afterDelete > 1)
+        archivoSiguiente();
+    else if (afterDelete < 1)
+        archivoAnterior();
+
+    if (!trashFilePath.isEmpty())
+        lastDeletedFiles.push({ trashFilePath, filePath });
+
+    deshabilitarAcciones();
+}
+
+QString VentanaPrincipal::eliminarArchivoAlternativoLinux(const QString &path, bool putBack)
+{
+    QStringList gioArgs = { "trash", path };
+    if (putBack)
+        gioArgs.insert(1, "--restore");
+
+    QProcess process;
+    process.start("gio", gioArgs);
+    process.waitForFinished();
+
+    if (process.error() != QProcess::FailedToStart && !putBack) {
+        process.start("gio", { "trash", "--list" });
+        process.waitForFinished();
+
+        const auto &output = QString(process.readAllStandardOutput()).split("\n");
+        for (const auto &line : output) {
+            if (line.contains(path))
+                return line.split("\t").at(0);
+        }
+    }
+
+    qWarning("Failed to use linux fallback delete");
+    return "";
+}
+
+void VentanaPrincipal::deshacerEliminacion()
+{
+    if (lastDeletedFiles.isEmpty())
+        return;
+
+    const DeletedPaths lastDeletedFile = lastDeletedFiles.pop();
+    if (lastDeletedFile.pathInTrash.isEmpty() || lastDeletedFile.previousPath.isEmpty())
+        return;
+
+#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)) || (defined Q_OS_MACOS && COCOA_LOADED)
+    const QFileInfo fileInfo(lastDeletedFile.pathInTrash);
+    if (!fileInfo.isWritable()) {
+        QMessageBox::critical(this, tr("Error"),
+                              tr("Can't undo deletion of %1:\n"
+                                 "No write permission or file is read-only.")
+                                      .arg(fileInfo.fileName()));
+        return;
+    }
+
+    bool success = QFile::rename(lastDeletedFile.pathInTrash, lastDeletedFile.previousPath);
+    if (!success) {
+        QMessageBox::critical(this, tr("Error"),
+                              tr("Failed undoing deletion of %1.").arg(fileInfo.fileName()));
+    }
+#elif defined Q_OS_UNIX && !defined Q_OS_MACOS
+    eliminarArchivoAlternativoLinux(lastDeletedFile.pathInTrash, true);
+#else
+    QMessageBox::critical(this, tr("Not Supported"),
+                          tr("This program was compiled with an old version of Qt and this feature "
+                             "is not available.\n"
+                             "If you see this message, please report a bug!"));
+
+    return;
+#endif
+
+    abrirArchivo(lastDeletedFile.previousPath);
+    deshabilitarAcciones();
+}
+
+void VentanaPrincipal::copiar()
+{
+    auto *mimeData = graphicsView->obtenerDatosMIME();
+    if (!mimeData->hasImage() || !mimeData->hasUrls()) {
+        mimeData->deleteLater();
+        return;
+    }
+
+    QApplication::clipboard()->setMimeData(mimeData);
+}
+
+void VentanaPrincipal::pegar()
+{
+    const QMimeData *mimeData = QApplication::clipboard()->mimeData();
+    if (mimeData == nullptr)
+        return;
+
+    if (mimeData->hasText()) {
+        auto url = QUrl(mimeData->text());
+
+        if (url.isValid() && (url.scheme() == "http" || url.scheme() == "https")) {
+            abrirDireccion(url);
+            return;
+        }
+    }
+
+    graphicsView->cargarDatosMIME(mimeData);
+}
+
+void VentanaPrincipal::renombrar()
+{
+    if (!obtenerDetallesArchivoActual().isPixmapLoaded)
+        return;
+
+    auto *renameDialog = new DialogoRenombrar(this, obtenerDetallesArchivoActual().fileInfo);
+    connect(renameDialog, &DialogoRenombrar::nuevoArchivoPorAbrir, this, &VentanaPrincipal::abrirArchivo);
+    connect(renameDialog, &DialogoRenombrar::listoParaRenombrarArchivo, this, [this]() {
+        if (auto device = graphicsView->obtenerAnimacionCargada().device()) {
+            device->close();
+        }
+    });
+
+    renameDialog->open();
+}
+
+void VentanaPrincipal::acercar()
+{
+    graphicsView->acercar();
+}
+
+void VentanaPrincipal::alejar()
+{
+    graphicsView->alejar();
+}
+
+void VentanaPrincipal::restablecerZoom()
+{
+    graphicsView->restablecerEscala();
+}
+
+void VentanaPrincipal::tamanoOriginal()
+{
+    graphicsView->tamanoOriginal();
+}
+
+void VentanaPrincipal::girarDerecha()
+{
+    graphicsView->girarImagen(90);
+    restablecerZoom();
+}
+
+void VentanaPrincipal::girarIzquierda()
+{
+    graphicsView->girarImagen(-90);
+    restablecerZoom();
+}
+
+void VentanaPrincipal::reflejar()
+{
+    graphicsView->scale(-1, 1);
+    restablecerZoom();
+}
+
+void VentanaPrincipal::voltear()
+{
+    graphicsView->scale(1, -1);
+    restablecerZoom();
+}
+
+void VentanaPrincipal::primerArchivo()
+{
+    graphicsView->irAArchivo(VistaGrafica::ModoIrAArchivo::first);
+}
+
+void VentanaPrincipal::archivoAnterior()
+{
+    graphicsView->irAArchivo(VistaGrafica::ModoIrAArchivo::previous);
+}
+
+void VentanaPrincipal::archivoSiguiente()
+{
+    graphicsView->irAArchivo(VistaGrafica::ModoIrAArchivo::next);
+}
+
+void VentanaPrincipal::ultimoArchivo()
+{
+    graphicsView->irAArchivo(VistaGrafica::ModoIrAArchivo::last);
+}
+
+void VentanaPrincipal::archivoAleatorio()
+{
+    graphicsView->irAArchivo(VistaGrafica::ModoIrAArchivo::random);
+}
+
+void VentanaPrincipal::guardarFotogramaComo()
+{
+    QSettings settings;
+    settings.beginGroup("recents");
+    if (!obtenerDetallesArchivoActual().isMovieLoaded)
+        return;
+
+    if (graphicsView->obtenerAnimacionCargada().state() == QMovie::Running) {
+        pausar();
+    }
+    QFileDialog *saveDialog = new QFileDialog(this, tr("Save Frame As..."));
+    saveDialog->setDirectory(settings.value("lastFileDialogDir", QDir::homePath()).toString());
+    saveDialog->setNameFilters(aplicacionActual->obtenerFiltrosNombre());
+    saveDialog->selectFile(obtenerDetallesArchivoActual().fileInfo.baseName() + "-"
+                           + QString::number(graphicsView->obtenerAnimacionCargada().currentFrameNumber())
+                           + ".png");
+    saveDialog->setDefaultSuffix("png");
+    saveDialog->setAcceptMode(QFileDialog::AcceptSave);
+    saveDialog->open();
+    connect(saveDialog, &QFileDialog::fileSelected, this, [=](const QString &fileName) {
+        graphicsView->tamanoOriginal();
+        for (int i = 0; i < graphicsView->obtenerAnimacionCargada().frameCount(); i++)
+            fotogramaSiguiente();
+
+        graphicsView->obtenerAnimacionCargada().currentPixmap().save(fileName, nullptr, 100);
+        graphicsView->restablecerEscala();
+    });
+}
+
+void VentanaPrincipal::pausar()
+{
+    if (!obtenerDetallesArchivoActual().isMovieLoaded)
+        return;
+
+    const auto pauseActions = aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion("pause", this);
+
+    if (graphicsView->obtenerAnimacionCargada().state() == QMovie::Running) {
+        graphicsView->establecerPausado(true);
+        for (const auto &pauseAction : pauseActions) {
+            pauseAction->setText(tr("Res&ume"));
+            pauseAction->setIcon(QIcon::fromTheme("media-playback-start"));
+        }
+    } else {
+        graphicsView->establecerPausado(false);
+        for (const auto &pauseAction : pauseActions) {
+            pauseAction->setText(tr("Pause"));
+            pauseAction->setIcon(QIcon::fromTheme("media-playback-pause"));
+        }
+    }
+}
+
+void VentanaPrincipal::fotogramaSiguiente()
+{
+    if (!obtenerDetallesArchivoActual().isMovieLoaded)
+        return;
+
+    graphicsView->saltarAlFotogramaSiguiente();
+}
+
+void VentanaPrincipal::alternarPresentacion()
+{
+    const auto slideshowActions = aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion("slideshow", this);
+
+    if (slideshowTimer->isActive()) {
+        slideshowTimer->stop();
+        for (const auto &accionPresentacion : slideshowActions) {
+            accionPresentacion->setText(tr("Start S&lideshow"));
+            accionPresentacion->setIcon(QIcon::fromTheme("media-playback-start"));
+        }
+    } else {
+        slideshowTimer->start();
+        for (const auto &accionPresentacion : slideshowActions) {
+            accionPresentacion->setText(tr("Stop S&lideshow"));
+            accionPresentacion->setIcon(QIcon::fromTheme("media-playback-stop"));
+        }
+    }
+}
+
+void VentanaPrincipal::cancelarPresentacion()
+{
+    if (slideshowTimer->isActive())
+        alternarPresentacion();
+}
+
+void VentanaPrincipal::accionPresentacion()
+{
+    if (aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(GestorConfiguracion::Preferencia::SlideshowReversed))
+        archivoAnterior();
+    else
+        archivoSiguiente();
+}
+
+void VentanaPrincipal::reducirVelocidad()
+{
+    if (!obtenerDetallesArchivoActual().isMovieLoaded)
+        return;
+
+    graphicsView->establecerVelocidad(graphicsView->obtenerAnimacionCargada().speed() - 25);
+}
+
+void VentanaPrincipal::restablecerVelocidad()
+{
+    if (!obtenerDetallesArchivoActual().isMovieLoaded)
+        return;
+
+    graphicsView->establecerVelocidad(100);
+}
+
+void VentanaPrincipal::aumentarVelocidad()
+{
+    if (!obtenerDetallesArchivoActual().isMovieLoaded)
+        return;
+
+    graphicsView->establecerVelocidad(graphicsView->obtenerAnimacionCargada().speed() + 25);
+}
+
+void VentanaPrincipal::alternarPantallaCompleta()
+{
+    // Note: This is only triggered by the menu action, so the logic here should be kept to a
+    // minimum. Anything that needs to run even if the window manager initiated the change should be
+    // triggered by QEvent::WindowStateChange.
+
+    // Disable updates during window state change to resolve visual glitches on macOS if the
+    // titlebar is hidden
+    setUpdatesEnabled(false);
+
+    if (windowState().testFlag(Qt::WindowFullScreen)) {
+        setWindowState(storedWindowState);
+    } else {
+        storedWindowState = windowState();
+
+        showFullScreen();
+    }
+
+    setUpdatesEnabled(true);
+}
+
+int VentanaPrincipal::obtenerSolapamientoBarraTitulo() const
+{
+#ifdef COCOA_LOADED
+    // To account for fullsizecontentview on mac
+    return FuncionesCocoa::obtenerAlturaOculta(window()->windowHandle());
+#endif
+
+    return 0;
+}

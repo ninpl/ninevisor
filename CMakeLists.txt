@@ -1,38 +1,38 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(qView VERSION 7.0 LANGUAGES CXX)
+project(NineVisor VERSION 7.0 LANGUAGES CXX)
 
-# Optional test building
-option(BUILD_TESTS "Build tests" OFF)
+# Compilación opcional de pruebas.
+option(BUILD_TESTS "Compilar las pruebas" OFF)
 if(BUILD_TESTS)
     enable_testing()
 endif()
 
-# Generate a compile_commands.json file for clang-tidy and other tools
+# Generar compile_commands.json para clang-tidy y otras herramientas.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Set the application type for platform-specific executables
+# Configurar el tipo de ejecutable según la plataforma.
 if(WIN32)
     set(EXECUTABLE_TYPE WIN32)
 elseif(APPLE)
     set(EXECUTABLE_TYPE MACOSX_BUNDLE)
 endif()
 
-# Enable C++14
+# Activar C++14.
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Enable Qt's automatic tools
+# Activar las herramientas automáticas de Qt.
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-# Find required Qt components
+# Buscar los componentes necesarios de Qt.
 find_package(Qt6 QUIET COMPONENTS Core Gui Network Widgets Svg)
 if(Qt6_FOUND)
     set(QT_VERSION_MAJOR 6)
     set(QT_VERSION ${Qt6_VERSION})
-    # Find optional tools
+    # Buscar herramientas opcionales.
     find_package(Qt6 QUIET COMPONENTS LinguistTools)
 else()
     set(QT5_FIND_COMPONENTS Core Gui Network Widgets Svg)
@@ -42,137 +42,137 @@ else()
     find_package(Qt5 REQUIRED COMPONENTS ${QT5_FIND_COMPONENTS})
     set(QT_VERSION_MAJOR 5)
     set(QT_VERSION ${Qt5_VERSION})
-    # Find optional tools
+    # Buscar herramientas opcionales.
     find_package(Qt5 QUIET COMPONENTS LinguistTools)
 endif()
 
-# Source files
+# Archivos de código fuente.
 set(PROJECT_SOURCES
     src/main.cpp
-    src/mainwindow.cpp
-    src/openwith.cpp
-    src/qvgraphicsview.cpp
-    src/qvoptionsdialog.cpp
-    src/qvapplication.cpp
-    src/qvaboutdialog.cpp
-    src/qvrenamedialog.cpp
-    src/qvwelcomedialog.cpp
-    src/qvinfodialog.cpp
-    src/qvimagecore.cpp
-    src/qvshortcutdialog.cpp
-    src/actionmanager.cpp
-    src/settingsmanager.cpp
-    src/shortcutmanager.cpp
+    src/ventanaprincipal.cpp
+    src/abrircon.cpp
+    src/vistagrafica.cpp
+    src/dialogoopciones.cpp
+    src/aplicacion.cpp
+    src/dialogoacercade.cpp
+    src/dialogorenombrar.cpp
+    src/dialogobienvenida.cpp
+    src/dialogoinformacion.cpp
+    src/nucleoimagen.cpp
+    src/dialogoatajos.cpp
+    src/gestoracciones.cpp
+    src/gestorconfiguracion.cpp
+    src/gestoratajos.cpp
 )
 
-# Header files
+# Archivos de cabecera.
 set(PROJECT_HEADERS
-    src/mainwindow.h
-    src/openwith.h
-    src/qvgraphicsview.h
-    src/qvoptionsdialog.h
-    src/qvapplication.h
-    src/qvaboutdialog.h
-    src/qvrenamedialog.h
-    src/qvwelcomedialog.h
-    src/qvinfodialog.h
-    src/qvimagecore.h
-    src/qvshortcutdialog.h
-    src/actionmanager.h
-    src/settingsmanager.h
-    src/shortcutmanager.h
+    src/ventanaprincipal.h
+    src/abrircon.h
+    src/vistagrafica.h
+    src/dialogoopciones.h
+    src/aplicacion.h
+    src/dialogoacercade.h
+    src/dialogorenombrar.h
+    src/dialogobienvenida.h
+    src/dialogoinformacion.h
+    src/nucleoimagen.h
+    src/dialogoatajos.h
+    src/gestoracciones.h
+    src/gestorconfiguracion.h
+    src/gestoratajos.h
 )
 
-# UI form files
+# Formularios de interfaz.
 set(PROJECT_FORMS
-    src/mainwindow.ui
-    src/qvopenwithdialog.ui
-    src/qvoptionsdialog.ui
-    src/qvaboutdialog.ui
-    src/qvwelcomedialog.ui
-    src/qvinfodialog.ui
-    src/qvshortcutdialog.ui
+    src/ventanaprincipal.ui
+    src/dialogoabrircon.ui
+    src/dialogoopciones.ui
+    src/dialogoacercade.ui
+    src/dialogobienvenida.ui
+    src/dialogoinformacion.ui
+    src/dialogoatajos.ui
 )
 
-# To disables both manual and automatic checking for updates
-option(QV_DISABLE_ONLINE_VERSION_CHECK "Disable online version check" OFF)
-if(NOT QV_DISABLE_ONLINE_VERSION_CHECK)
-    list(APPEND PROJECT_SOURCES src/updatechecker.cpp)
-    list(APPEND PROJECT_HEADERS src/updatechecker.h)
+# Desactivar la comprobación manual y automática de actualizaciones.
+option(NINEVISOR_DISABLE_ONLINE_VERSION_CHECK "Desactivar la comprobación de actualizaciones en línea" OFF)
+if(NOT NINEVISOR_DISABLE_ONLINE_VERSION_CHECK)
+    list(APPEND PROJECT_SOURCES src/verificadoractualizaciones.cpp)
+    list(APPEND PROJECT_HEADERS src/verificadoractualizaciones.h)
 endif()
 
-# Platform-specific sources
-# Add source files required for each operating system.
+# Código específico de cada plataforma.
+# Añadir los archivos necesarios para cada sistema operativo.
 if(WIN32)
-    # For Windows, add Win32-specific functions and headers.
-    option(NO_WIN32 "Build without Win32 API" OFF)
+    # Añadir las funciones y cabeceras específicas de Win32.
+    option(NO_WIN32 "Compilar sin la API de Win32" OFF)
     if(NOT NO_WIN32)
-        list(APPEND PROJECT_SOURCES src/qvwin32functions.cpp)
-        list(APPEND PROJECT_HEADERS src/qvwin32functions.h)
+        list(APPEND PROJECT_SOURCES src/funcioneswindows.cpp)
+        list(APPEND PROJECT_HEADERS src/funcioneswindows.h)
     endif()
 elseif(APPLE)
-    # For macOS, add Cocoa-specific functions and headers.
-    option(NO_COCOA "Build without Cocoa framework" OFF)
+    # Añadir las funciones y cabeceras específicas de Cocoa.
+    option(NO_COCOA "Compilar sin el framework Cocoa" OFF)
     if(NOT NO_COCOA)
-        list(APPEND PROJECT_SOURCES src/qvcocoafunctions.mm)
-        list(APPEND PROJECT_HEADERS src/qvcocoafunctions.h)
+        list(APPEND PROJECT_SOURCES src/funcionescocoa.mm)
+        list(APPEND PROJECT_HEADERS src/funcionescocoa.h)
     endif()
 elseif(UNIX AND NOT APPLE)
-    # For Linux, add X11-specific functions and headers.
-    option(NO_X11 "Build without X11" OFF)
+    # Añadir las funciones y cabeceras específicas de X11.
+    option(NO_X11 "Compilar sin X11" OFF)
     if(NOT NO_X11)
-        list(APPEND PROJECT_SOURCES src/qvlinuxx11functions.cpp)
-        list(APPEND PROJECT_HEADERS src/qvlinuxx11functions.h)
+        list(APPEND PROJECT_SOURCES src/funcioneslinuxx11.cpp)
+        list(APPEND PROJECT_HEADERS src/funcioneslinuxx11.h)
     endif()
 endif()
 
-# Add the executable and link Qt libraries
+# Crear el ejecutable y enlazar las bibliotecas de Qt.
 set(PROJECT_RESOURCES resources/resources.qrc)
 if(WIN32)
-    set(ICON_PATH_RAW "${CMAKE_CURRENT_SOURCE_DIR}/dist/win/qView.ico")
+    set(ICON_PATH_RAW "${CMAKE_CURRENT_SOURCE_DIR}/dist/win/NineVisor.ico")
     string(REPLACE "\\" "\\\\" ICON_PATH "${ICON_PATH_RAW}")
     configure_file(
-        "${CMAKE_CURRENT_SOURCE_DIR}/dist/win/qView.rc.in"
-        "${CMAKE_CURRENT_BINARY_DIR}/qView.rc"
+        "${CMAKE_CURRENT_SOURCE_DIR}/dist/win/NineVisor.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/NineVisor.rc"
     )
-    list(APPEND PROJECT_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/qView.rc")
+    list(APPEND PROJECT_RESOURCES "${CMAKE_CURRENT_BINARY_DIR}/NineVisor.rc")
 endif()
 add_executable(${PROJECT_NAME} ${EXECUTABLE_TYPE} ${PROJECT_SOURCES} ${PROJECT_HEADERS} ${PROJECT_FORMS} ${PROJECT_RESOURCES})
 
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Gui Qt${QT_VERSION_MAJOR}::Network Qt${QT_VERSION_MAJOR}::Widgets Qt${QT_VERSION_MAJOR}::Svg)
 
-# Set the executable name to lowercase on Linux
+# Usar minúsculas en el nombre del ejecutable de Linux.
 if(UNIX AND NOT APPLE)
-    set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "qview")
+    set_target_properties(${PROJECT_NAME} PROPERTIES OUTPUT_NAME "ninevisor")
 endif()
 
-# Add compile definitions based on options
-if(NOT QV_DISABLE_ONLINE_VERSION_CHECK)
-    target_compile_definitions(${PROJECT_NAME} PRIVATE QV_DISABLE_ONLINE_VERSION_CHECK)
+# Añadir definiciones de compilación según las opciones.
+if(NINEVISOR_DISABLE_ONLINE_VERSION_CHECK)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE NINEVISOR_DISABLE_ONLINE_VERSION_CHECK)
 endif()
 
-# Platform-specific configurations
-# Apply settings, link libraries, and define properties for each platform.
+# Configuración específica de cada plataforma.
+# Aplicar opciones, enlazar bibliotecas y definir propiedades.
 if(WIN32)
-    # Windows specific: link to Win32 libraries, set icon, and define as a Windows executable.
+    # En Windows, enlazar bibliotecas Win32, establecer el icono y definir el tipo de ejecutable.
     if(NOT NO_WIN32)
         target_compile_definitions(${PROJECT_NAME} PRIVATE WIN32_LOADED)
         set(PLATFORM_SPECIFIC_LIBS shell32 user32 ole32 shlwapi gdi32)
         target_link_libraries(${PROJECT_NAME} PRIVATE ${PLATFORM_SPECIFIC_LIBS})
     endif()
 elseif(APPLE)
-    # macOS specific: link to Cocoa framework and configure the app bundle.
+    # En macOS, enlazar Cocoa y configurar el paquete de la aplicación.
     if(NOT NO_COCOA)
         target_compile_definitions(${PROJECT_NAME} PRIVATE COCOA_LOADED)
         set(PLATFORM_SPECIFIC_LIBS "-framework Cocoa")
         target_link_libraries(${PROJECT_NAME} PRIVATE ${PLATFORM_SPECIFIC_LIBS})
     endif()
 
-    # Set the icon based on the Qt version, as per the Qt documentation.
+    # Elegir el icono según la versión de Qt, de acuerdo con su documentación.
     if(QT_VERSION_MAJOR LESS 6)
-        set(MACOSX_BUNDLE_ICON_FILE "qView_legacy.icns")
+        set(MACOSX_BUNDLE_ICON_FILE "NineVisor_legacy.icns")
     else()
-        set(MACOSX_BUNDLE_ICON_FILE "qView.icns")
+        set(MACOSX_BUNDLE_ICON_FILE "NineVisor.icns")
     endif()
 
     set(app_icon_macos "${CMAKE_CURRENT_SOURCE_DIR}/dist/mac/${MACOSX_BUNDLE_ICON_FILE}")
@@ -181,9 +181,8 @@ elseif(APPLE)
     )
     target_sources(${PROJECT_NAME} PRIVATE ${app_icon_macos})
 
-    # The Info.plist.in file contains placeholders that will be replaced by
-    # CMake. We set MACOSX_ICON_FILENAME here so that configure_file can
-    # substitute it in the plist.
+    # Info.plist.in contiene marcadores que CMake sustituye. Definir aquí
+    # MACOSX_ICON_FILENAME para que configure_file lo inserte en el plist.
     set(MACOSX_ICON_FILENAME ${MACOSX_BUNDLE_ICON_FILE})
     configure_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/dist/mac/Info.plist.in"
@@ -191,8 +190,7 @@ elseif(APPLE)
         @ONLY
     )
 
-    # Set bundle properties. MACOSX_BUNDLE_INFO_PLIST tells CMake to use our
-    # generated Info.plist instead of the default one.
+    # Indicar a CMake que use nuestro Info.plist generado en lugar del predeterminado.
     set_target_properties(${PROJECT_NAME} PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_BINARY_DIR}/Info.plist"
     )
@@ -207,37 +205,37 @@ elseif(UNIX AND NOT APPLE)
     endif()
 endif()
 
-# Compile definitions
+# Definiciones de compilación.
 target_compile_definitions(${PROJECT_NAME} PRIVATE
     "VERSION=${PROJECT_VERSION}"
     QT_DEPRECATED_WARNINGS
     QT_NO_FOREACH
 )
 
-# Check for nightly builds, which are identified by the NIGHTLY preprocessor definition.
+# Detectar compilaciones nocturnas mediante la definición NIGHTLY.
 if(DEFINED NIGHTLY)
-    message(STATUS "This is nightly ${NIGHTLY}")
+    message(STATUS "Compilación nocturna: ${NIGHTLY}")
     target_compile_definitions(${PROJECT_NAME} PRIVATE "NIGHTLY=\"${NIGHTLY}\"")
 endif()
 
-# Handle translations
+# Gestionar las traducciones.
 if(Qt${QT_VERSION_MAJOR}LinguistTools_FOUND)
-    message(STATUS "LinguistTools found, building translations.")
-    file(GLOB TRANSLATIONS "i18n/qview_*.ts")
+    message(STATUS "Se encontró LinguistTools; se compilarán las traducciones.")
+    file(GLOB TRANSLATIONS "i18n/ninevisor_*.ts")
     if(QT_VERSION_MAJOR EQUAL 5)
-        # For Qt5, use qt5_add_translation (not qt5_add_translations)
+        # En Qt 5 se usa qt5_add_translation.
         qt5_add_translation(QM_FILES ${TRANSLATIONS})
-        # Add the generated .qm files as resources or install them
+        # Añadir los archivos .qm generados al ejecutable.
         target_sources(${PROJECT_NAME} PRIVATE ${QM_FILES})
     else()
-        # For Qt6, use qt_add_translations
+        # En Qt 6 se usa qt_add_translations.
         qt_add_translations(${PROJECT_NAME} TS_FILES ${TRANSLATIONS})
     endif()
 else()
-    message(STATUS "LinguistTools not found, skipping translations.")
+    message(STATUS "No se encontró LinguistTools; se omite la compilación de traducciones.")
 endif()
 
-# Installation rules
+# Reglas de instalación.
 include(GNUInstallDirs)
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -246,12 +244,12 @@ install(TARGETS ${PROJECT_NAME}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
-install(FILES dist/linux/com.interversehq.qView.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES dist/linux/io.github.ninpl.ninevisor.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(DIRECTORY dist/linux/hicolor/ DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor)
-install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/qview)
-install(FILES dist/linux/com.interversehq.qView.appdata.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/ninevisor)
+install(FILES dist/linux/io.github.ninpl.ninevisor.appdata.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
-# Include tests if requested
+# Incluir las pruebas si se han solicitado.
 if(BUILD_TESTS)
     add_subdirectory(tests)
 endif()

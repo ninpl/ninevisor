@@ -1,4 +1,4 @@
-# Tests for qView
+# Tests for Nine Visor
 # This CMakeLists.txt should be included by the parent project
 
 # Find Qt Test component and other dependencies
@@ -6,55 +6,55 @@ find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Core Gui Network Widgets Svg Test 
 
 # Get the same source files as the main project
 set(TEST_SOURCES
-    tst_actionmanagertests.cpp
-    ../src/mainwindow.cpp
-    ../src/openwith.cpp
-    ../src/qvgraphicsview.cpp
-    ../src/qvoptionsdialog.cpp
-    ../src/qvapplication.cpp
-    ../src/qvaboutdialog.cpp
-    ../src/qvrenamedialog.cpp
-    ../src/qvwelcomedialog.cpp
-    ../src/qvinfodialog.cpp
-    ../src/qvimagecore.cpp
-    ../src/qvshortcutdialog.cpp
-    ../src/actionmanager.cpp
-    ../src/settingsmanager.cpp
-    ../src/shortcutmanager.cpp
+    tst_gestoraccionestests.cpp
+    ../src/ventanaprincipal.cpp
+    ../src/abrircon.cpp
+    ../src/vistagrafica.cpp
+    ../src/dialogoopciones.cpp
+    ../src/aplicacion.cpp
+    ../src/dialogoacercade.cpp
+    ../src/dialogorenombrar.cpp
+    ../src/dialogobienvenida.cpp
+    ../src/dialogoinformacion.cpp
+    ../src/nucleoimagen.cpp
+    ../src/dialogoatajos.cpp
+    ../src/gestoracciones.cpp
+    ../src/gestorconfiguracion.cpp
+    ../src/gestoratajos.cpp
 )
 
 # Add platform-specific sources
 if(WIN32)
     if(NOT NO_WIN32)
-        list(APPEND TEST_SOURCES ../src/qvwin32functions.cpp)
+        list(APPEND TEST_SOURCES ../src/funcioneswindows.cpp)
     endif()
 elseif(APPLE)
     if(NOT NO_COCOA)
-        list(APPEND TEST_SOURCES ../src/qvcocoafunctions.mm)
+        list(APPEND TEST_SOURCES ../src/funcionescocoa.mm)
     endif()
 elseif(UNIX AND NOT APPLE)
     if(NOT NO_X11)
-        list(APPEND TEST_SOURCES ../src/qvlinuxx11functions.cpp)
+        list(APPEND TEST_SOURCES ../src/funcioneslinuxx11.cpp)
     endif()
 endif()
 
 # Add updatechecker if enabled
-if(NOT QV_DISABLE_ONLINE_VERSION_CHECK)
-    list(APPEND TEST_SOURCES ../src/updatechecker.cpp)
+if(NOT NINEVISOR_DISABLE_ONLINE_VERSION_CHECK)
+    list(APPEND TEST_SOURCES ../src/verificadoractualizaciones.cpp)
 endif()
 
 # Test executable
-add_executable(actionmanagertests ${TEST_SOURCES})
+add_executable(pruebasgestoracciones ${TEST_SOURCES})
 
 # Add include directory for source headers
-target_include_directories(actionmanagertests PRIVATE ../src)
+target_include_directories(pruebasgestoracciones PRIVATE ../src)
 
 # Add Qt resources
 set(TEST_RESOURCES ../resources/resources.qrc)
-target_sources(actionmanagertests PRIVATE ${TEST_RESOURCES})
+target_sources(pruebasgestoracciones PRIVATE ${TEST_RESOURCES})
 
 # Link to Qt libraries
-target_link_libraries(actionmanagertests PRIVATE 
+target_link_libraries(pruebasgestoracciones PRIVATE
     Qt${QT_VERSION_MAJOR}::Core 
     Qt${QT_VERSION_MAJOR}::Gui 
     Qt${QT_VERSION_MAJOR}::Network 
@@ -65,25 +65,25 @@ target_link_libraries(actionmanagertests PRIVATE
 
 # Platform-specific libraries
 if(WIN32 AND NOT NO_WIN32)
-    target_compile_definitions(actionmanagertests PRIVATE WIN32_LOADED)
+    target_compile_definitions(pruebasgestoracciones PRIVATE WIN32_LOADED)
 elseif(APPLE AND NOT NO_COCOA)
-    target_compile_definitions(actionmanagertests PRIVATE COCOA_LOADED)
+    target_compile_definitions(pruebasgestoracciones PRIVATE COCOA_LOADED)
 endif()
 
 if(PLATFORM_SPECIFIC_LIBS)
-    target_link_libraries(actionmanagertests PRIVATE ${PLATFORM_SPECIFIC_LIBS})
+    target_link_libraries(pruebasgestoracciones PRIVATE ${PLATFORM_SPECIFIC_LIBS})
 endif()
 
 # Add compile definitions
-target_compile_definitions(actionmanagertests PRIVATE
+target_compile_definitions(pruebasgestoracciones PRIVATE
     "VERSION=${PROJECT_VERSION}"
     QT_DEPRECATED_WARNINGS
     QT_NO_FOREACH
 )
 
-if(NOT QV_DISABLE_ONLINE_VERSION_CHECK)
-    target_compile_definitions(actionmanagertests PRIVATE QV_DISABLE_ONLINE_VERSION_CHECK)
+if(NOT NINEVISOR_DISABLE_ONLINE_VERSION_CHECK)
+    target_compile_definitions(pruebasgestoracciones PRIVATE NINEVISOR_DISABLE_ONLINE_VERSION_CHECK)
 endif()
 
 # Add the test
-add_test(NAME ActionManagerTests COMMAND actionmanagertests)
+add_test(NAME PruebasGestorAcciones COMMAND pruebasgestoracciones)

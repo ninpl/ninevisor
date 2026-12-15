@@ -1,4 +1,5 @@
- # Building .deb files
- Take your source tarball, rename it to qview_#.#.orig.tar.gz and extract it to qview-#.#. Move the debian folder to the qview-#.# folder. Make sure to change the versions in control and changelog, the date on the changelog, the maintainer name if you happen to not be me.
+# Compilar paquetes .deb
 
- I just build the source deb and use the launchpad ppa binaries
+Renombra el archivo fuente como `ninevisor_#.#.orig.tar.gz` y extráelo en una carpeta `ninevisor-#.#`. Copia la carpeta `debian` dentro de ella. Actualiza las versiones de `control` y `changelog`, la fecha del registro de cambios y los datos de mantenimiento que correspondan.
+
+Para generar los paquetes binarios, compilo primero el paquete fuente y uso los binarios de Launchpad PPA.

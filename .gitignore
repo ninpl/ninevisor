@@ -43,9 +43,28 @@ CMakeLists.txt.user*
 # Custom
 *.exe
 .vscode
+CMakeUserPresets.json
 
 bin/*
 build/*
+
+# Artefactos generados por los scripts de compilación y distribución.
+/artifacts/
+/release_files/
+/qtapng/
+/kimageformats/
+/openssl/
+/openssl.zip
+/download
+/qt5ct*/
+/linuxdeployqt-continuous-x86_64.AppImage
+/dist/win/NineVisor-Win*/
+/dist/win/Output/
+
+# Paquetes generados al compilar para Debian.
+*.deb
+*.changes
+*.buildinfo
 
 *.qm
 .qm

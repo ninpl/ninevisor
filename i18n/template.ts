@@ -2,7 +2,7 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
-    <name>ActionManager</name>
+    <name>GestorAcciones</name>
     <message>
         <location filename="../src/actionmanager.cpp" line="30"/>
         <source>Window</source>
@@ -282,7 +282,7 @@
     </message>
     <message>
         <location filename="../src/actionmanager.cpp" line="826"/>
-        <source>&amp;About qView</source>
+        <source>&amp;About Nine Visor</source>
         <extracomment>This is for the about dialog on mac</extracomment>
         <translation type="unfinished"></translation>
     </message>
@@ -317,7 +317,7 @@
     </message>
 </context>
 <context>
-    <name>MainWindow</name>
+    <name>VentanaPrincipal</name>
     <message>
         <location filename="../src/mainwindow.cpp" line="242"/>
         <source>Exit F&amp;ull Screen</source>
@@ -469,7 +469,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>OpenWith</name>
+    <name>AbrirCon</name>
     <message>
         <location filename="../src/openwith.cpp" line="163"/>
         <source>All Applications (*.app)</source>
@@ -500,10 +500,10 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>QVAboutDialog</name>
+    <name>DialogoAcercaDe</name>
     <message>
         <location filename="../src/qvaboutdialog.ui" line="20"/>
-        <source>About qView</source>
+        <source>About Nine Visor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -518,7 +518,7 @@ No write permission or file is read-only.</source>
     </message>
     <message>
         <location filename="../src/qvaboutdialog.cpp" line="62"/>
-        <source>Built with Qt %1 (%2)&lt;br&gt;Source code available under GPLv3 on &lt;a style=&quot;color: #03A9F4; text-decoration:none;&quot; href=&quot;https://github.com/jurplel/qView&quot;&gt;GitHub&lt;/a&gt;&lt;br&gt;Icon glyph created by Guilhem from the Noun Project&lt;br&gt;Copyright © %3 jurplel and qView contributors</source>
+        <source>Built with Qt %1 (%2)&lt;br&gt;Source code available under GPLv3 on &lt;a style=&quot;color: #03A9F4; text-decoration:none;&quot; href=&quot;https://github.com/ninpl/ninevisor&quot;&gt;GitHub&lt;/a&gt;&lt;br&gt;Icon glyph created by Guilhem from the Noun Project&lt;br&gt;Copyright © %3 jurplel and Nine Visor contributors (Nine Visor base project)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -544,7 +544,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>QVApplication</name>
+    <name>Aplicacion</name>
     <message>
         <location filename="../src/qvapplication.cpp" line="349"/>
         <source>Supported Images</source>
@@ -562,7 +562,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>QVCocoaFunctions</name>
+    <name>FuncionesCocoa</name>
     <message>
         <location filename="../src/qvcocoafunctions.mm" line="217"/>
         <source> (default)</source>
@@ -570,7 +570,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>QVInfoDialog</name>
+    <name>DialogoInformacion</name>
     <message>
         <location filename="../src/qvinfodialog.ui" line="20"/>
         <source>File Info</source>
@@ -645,7 +645,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>QVOpenWithDialog</name>
+    <name>DialogoAbrirCon</name>
     <message>
         <location filename="../src/qvopenwithdialog.ui" line="14"/>
         <source>Choose Application</source>
@@ -713,7 +713,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>QVOptionsDialog</name>
+    <name>DialogoOpciones</name>
     <message>
         <location filename="../src/qvoptionsdialog.ui" line="33"/>
         <source>Window</source>
@@ -1048,7 +1048,7 @@ No write permission or file is read-only.</source>
     </message>
     <message>
         <location filename="../src/qvoptionsdialog.ui" line="617"/>
-        <source>Controls whether or not qView should go back to the first item after reaching the end of a folder</source>
+        <source>Controls whether or not Nine Visor should go back to the first item after reaching the end of a folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1099,7 +1099,7 @@ No write permission or file is read-only.</source>
     <message>
         <location filename="../src/qvoptionsdialog.ui" line="720"/>
         <source>&amp;Update notifications on startup</source>
-        <extracomment>The notifications are for new qView releases</extracomment>
+        <extracomment>The notifications are for new Nine Visor releases</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1166,12 +1166,12 @@ No write permission or file is read-only.</source>
     </message>
     <message>
         <location filename="../src/qvoptionsdialog.cpp" line="483"/>
-        <source>You must restart qView to change the language.</source>
+        <source>You must restart Nine Visor to change the language.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>QVRenameDialog</name>
+    <name>DialogoRenombrar</name>
     <message>
         <location filename="../src/qvrenamedialog.cpp" line="14"/>
         <source>Rename...</source>
@@ -1202,7 +1202,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>QVShortcutDialog</name>
+    <name>DialogoAtajos</name>
     <message>
         <location filename="../src/qvshortcutdialog.ui" line="14"/>
         <source>Modify Shortcuts</source>
@@ -1220,7 +1220,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>QVWelcomeDialog</name>
+    <name>DialogoBienvenida</name>
     <message>
         <location filename="../src/qvwelcomedialog.ui" line="14"/>
         <location filename="../src/qvwelcomedialog.ui" line="155"/>
@@ -1234,7 +1234,7 @@ No write permission or file is read-only.</source>
     </message>
     <message>
         <location filename="../src/qvwelcomedialog.cpp" line="42"/>
-        <source>Thank you for downloading qView.&lt;br&gt;Here&apos;s a few tips to get you started:</source>
+        <source>Thank you for downloading Nine Visor.&lt;br&gt;Here&apos;s a few tips to get you started:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1244,7 +1244,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>ShortcutManager</name>
+    <name>GestorAtajos</name>
     <message>
         <location filename="../src/shortcutmanager.cpp" line="45"/>
         <source>Open</source>
@@ -1457,7 +1457,7 @@ No write permission or file is read-only.</source>
     </message>
 </context>
 <context>
-    <name>UpdateChecker</name>
+    <name>VerificadorActualizaciones</name>
     <message>
         <location filename="../src/updatechecker.cpp" line="94"/>
         <source>Download</source>
@@ -1465,12 +1465,12 @@ No write permission or file is read-only.</source>
     </message>
     <message>
         <location filename="../src/updatechecker.cpp" line="97"/>
-        <source>qView Update Available</source>
+        <source>Nine Visor Update Available</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../src/updatechecker.cpp" line="98"/>
-        <source>qView %1 is available to download.</source>
+        <source>Nine Visor %1 is available to download.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1480,7 +1480,7 @@ No write permission or file is read-only.</source>
     </message>
     <message>
         <location filename="../src/updatechecker.cpp" line="112"/>
-        <source>qView Update Checking Disabled</source>
+        <source>Nine Visor Update Checking Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
