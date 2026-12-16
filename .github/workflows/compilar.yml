@@ -22,7 +22,7 @@ jobs:
           - ejecutor: 'ubuntu-22.04'
             versionQt: '5.15.2'
             omitirComplementos: false
-          - ejecutor: 'macos-15'
+          - ejecutor: 'macos-15-intel'
             versionQt: '6.8.3'
             modulosQt: 'qtimageformats'
             arquitecturaCompilacion: 'Universal'
