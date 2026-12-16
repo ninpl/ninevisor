@@ -162,7 +162,7 @@ NucleoImagen::DatosLectura NucleoImagen::leerArchivo(const QString &fileName,
 
     DatosLectura readData = { readImage,        fileInfo.absoluteFilePath(),
                               fileInfo.size(),  imageReader.size(),
-                              targetColorSpace, { } };
+                              targetColorSpace, {} };
 
     if (readImage.isNull()) {
         readData.errorData = { true, imageReader.error(), imageReader.errorString() };
@@ -177,7 +177,7 @@ void NucleoImagen::cargarMapaBits(const DatosLectura &readData)
         currentFileDetails = obtenerDetallesArchivoVacio();
         currentFileDetails.errorData = readData.errorData;
     } else {
-        currentFileDetails.errorData = { };
+        currentFileDetails.errorData = {};
     }
 
     // Do this first so we can keep folder info even when loading errored files
@@ -262,7 +262,7 @@ NucleoImagen::DetallesArchivo NucleoImagen::obtenerDetallesArchivoVacio()
              QSize(),
              QSize(),
              QElapsedTimer(),
-             { } };
+             {} };
 }
 
 // All file logic, sorting, etc should be moved to a different class or file
@@ -546,7 +546,7 @@ QColorSpace NucleoImagen::obtenerEspacioColorDestino() const
             : colorSpaceConversion == 3 ? QColorSpace::DisplayP3
                                         : QColorSpace();
 #else
-    return { };
+    return {};
 #endif
 }
 
@@ -576,7 +576,7 @@ QColorSpace NucleoImagen::detectarEspacioColorPantalla() const
     }
 #endif
 
-    return { };
+    return {};
 }
 
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0) && QT_VERSION < QT_VERSION_CHECK(6, 7, 2)

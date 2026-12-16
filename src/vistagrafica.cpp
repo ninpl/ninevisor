@@ -429,7 +429,7 @@ void VistaGrafica::escalarConCalidad()
     // Map size of the original pixmap to the scale acquired in fitting with modification from
     // zooming percentage
     const QRectF mappedRect =
-            absoluteTransform.mapRect(QRectF({ }, obtenerDetallesArchivoActual().loadedPixmapSize));
+            absoluteTransform.mapRect(QRectF({}, obtenerDetallesArchivoActual().loadedPixmapSize));
     const QSizeF mappedPixmapSize = mappedRect.size() * devicePixelRatioF();
 
     // Undo reflejar/voltear before new transform
@@ -722,7 +722,7 @@ void VistaGrafica::ajustarVistaSinMargen(const QRectF &rect)
 
     // Find and set the transform required to fit the original image
     // Compact version of above code
-    QRectF sceneRect2 = transform().mapRect(QRectF({ }, adjustedImageSize));
+    QRectF sceneRect2 = transform().mapRect(QRectF({}, adjustedImageSize));
     qreal absoluteRatio =
             qMin(viewRect.width() / sceneRect2.width(), viewRect.height() / sceneRect2.height());
 

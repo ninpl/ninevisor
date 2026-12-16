@@ -4,6 +4,7 @@
 ARGUMENTOS_CMAKE=""
 
 LIMPIAR=false
+FORMATEADOR_CPP=${FORMATEADOR_CPP:-clang-format}
 
 # Buscar un SDK válido de macOS y configurarlo en CMake para evitar incompatibilidades.
 if [[ "$(uname)" == "Darwin" ]]; then
@@ -18,11 +19,11 @@ for argumento in "$@"
 do
     case $argumento in
         --format)
-        clang-format -i **/*.cpp **/*.h **/*.mm
+        "$FORMATEADOR_CPP" -i **/*.cpp **/*.h **/*.mm
         exit $?
         ;;
         --format-check)
-        clang-format **/*.cpp **/*.h **/*.mm --dry-run -Werror
+        "$FORMATEADOR_CPP" **/*.cpp **/*.h **/*.mm --dry-run -Werror
         exit $?
         ;;
         --tidy)

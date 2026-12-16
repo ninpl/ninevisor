@@ -48,7 +48,7 @@ jobs:
 
   formato:
     name: Comprobar formato con clang-format
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
 
@@ -59,8 +59,10 @@ jobs:
           cache: true
           modules: 'qtimageformats'
 
-      - name: Instalar clang-format
-        run: sudo apt-get update && sudo apt-get install -y clang-format
+      - name: Instalar clang-format 21
+        run: sudo apt-get update && sudo apt-get install -y clang-format-21
 
       - name: Comprobar formato del código
+        env:
+          FORMATEADOR_CPP: clang-format-21
         run: bash construir.sh --format-check

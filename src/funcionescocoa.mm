@@ -316,5 +316,5 @@ QByteArray FuncionesCocoa::obtenerPerfilIccVentana(const QWindow *window)
             return QByteArray::fromNSData(iccProfileData);
         }
     }
-    return { };
+    return {};
 }

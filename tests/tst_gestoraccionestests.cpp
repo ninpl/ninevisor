@@ -14,9 +14,9 @@ private slots:
     void testClonedActionsUntracked();
 };
 
-PruebasGestorAcciones::PruebasGestorAcciones() { }
+PruebasGestorAcciones::PruebasGestorAcciones() {}
 
-PruebasGestorAcciones::~PruebasGestorAcciones() { }
+PruebasGestorAcciones::~PruebasGestorAcciones() {}
 
 void PruebasGestorAcciones::testClonedActionsUntracked()
 {

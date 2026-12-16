@@ -386,7 +386,7 @@ void VentanaPrincipal::atajosActualizados()
     const auto &actionLibrary = aplicacionActual->obtenerGestorAcciones().obtenerCatalogoAcciones();
     for (const auto &action : actionLibrary) {
         if (action->shortcuts().contains(QKeySequence(Qt::Key_Escape))) {
-            escShortcut->setKey({ });
+            escShortcut->setKey({});
             break;
         }
     }

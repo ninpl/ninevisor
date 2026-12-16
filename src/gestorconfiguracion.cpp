@@ -275,7 +275,7 @@ void GestorConfiguracion::inicializarCacheConfiguracion()
     // Fill vectors based on definitions
     for (const auto &def : settingDefinitions) {
         int index = static_cast<int>(def.setting);
-        settingDataCache[index] = { def.defaultValue, { } };
+        settingDataCache[index] = { def.defaultValue, {} };
         settingKeys[index] = def.key;
     }
 }
