@@ -22,12 +22,12 @@ jobs:
           - ejecutor: 'ubuntu-22.04'
             versionQt: '5.15.2'
             omitirComplementos: false
-          - ejecutor: 'macos-14'
+          - ejecutor: 'macos-15'
             versionQt: '6.8.3'
             modulosQt: 'qtimageformats'
             arquitecturaCompilacion: 'Universal'
             omitirComplementos: false
-          - ejecutor: 'macos-14'
+          - ejecutor: 'macos-15-intel'
             versionQt: '5.15.2'
             sufijoSistema: '_legacy'
             arquitecturaCompilacion: 'X64'
@@ -65,7 +65,7 @@ jobs:
             echo "numeroCompilacion=$buildNum" >> $GITHUB_ENV
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Instalar Qt
         uses: jurplel/install-qt-action@v4
@@ -101,7 +101,7 @@ jobs:
           }
 
       - name: 'Subir artefacto'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: Nine Visor${{ env.sufijoNocturno }}-${{ runner.os }}${{ matrix.sufijoSistema }}-${{ env.numeroCompilacion }}
           path: bin
@@ -112,7 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Descargar todos los artefactos
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           path: artifacts
 
