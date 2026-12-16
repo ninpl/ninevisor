@@ -7,6 +7,7 @@ NINE VISOR · YOUR IMAGES IN VIEW
 </div>
 
 <a id="nine-visor"></a>
+<a id="readme-template"></a>
 <h1 align="center">
   <a href="https://github.com/ninpl/ninevisor"><img src="./res/logo.png" alt="Nine Visor logo" width="96"></a>
   <br>Nine Visor
@@ -100,10 +101,10 @@ Nine Visor is maintained by [ninpl](https://github.com/ninpl). See the [contribu
 
 ## <a id="agradecimientos"></a><samp>Acknowledgements</samp>
 
-| Project | Contribution |
-| :-- | :-- |
-| [qView](https://github.com/jurplel/qView) | Original code and inspiration, created by jurplel and its contributors. |
-| [README-Template](https://github.com/ninpl/README-Template) | Visual structure, resources and badges used in this documentation; MIT license in [`res/automatizacion/LICENCIA-README-TEMPLATE.txt`](./res/automatizacion/LICENCIA-README-TEMPLATE.txt). |
+| Project | Contribution | License |
+| :-- | :-- | :-- |
+| [qView](https://github.com/jurplel/qView) | Original code and inspiration, created by jurplel and its contributors. | [GPL-3.0-or-later](https://github.com/jurplel/qView/blob/main/LICENSE) |
+| [README-Template](https://github.com/ninpl/README-Template) | Visual structure, resources and badges used in this documentation. | [MIT](./res/automatizacion/LICENCIA-README-TEMPLATE.txt) |
 
 ## <a id="seguridad"></a><samp>Security Policy</samp>
 
@@ -114,5 +115,9 @@ See the [security policy](./SECURITY.md) for reporting vulnerabilities.
 Nine Visor is distributed under the [GNU GPL version 3 or later](./LICENSE).
 
 <pre align="center">
-  <a href="#nine-visor">BACK TO TOP</a>
+  <a href="https://github.com/ninpl/README-Template/blob/master/LICENSE">MIT</a> • <a href="https://ninpl.com">ninpl.com</a> • <a href="https://github.com/ninpl">@ninpl</a>
+</pre>
+
+<pre align="center">
+  <a href="#readme-template">BACK TO TOP</a>
 </pre>

@@ -7,6 +7,7 @@ NINE VISOR · 画像をすっきり表示
 </div>
 
 <a id="nine-visor"></a>
+<a id="readme-template"></a>
 <h1 align="center">
   <a href="https://github.com/ninpl/ninevisor"><img src="./res/logo.png" alt="Nine Visor ロゴ" width="96"></a>
   <br>Nine Visor
@@ -100,10 +101,10 @@ Nine Visor は [ninpl](https://github.com/ninpl) がメンテナンスしてい�
 
 ## <a id="agradecimientos"></a><samp>謝辞</samp>
 
-| プロジェクト | 貢献 |
-| :-- | :-- |
-| [qView](https://github.com/jurplel/qView) | jurplel とコントリビューターが作成した元のコードと着想。 |
-| [README-Template](https://github.com/ninpl/README-Template) | このドキュメントのビジュアル構成、リソース、バッジ。MIT ライセンスは [`res/automatizacion/LICENCIA-README-TEMPLATE.txt`](./res/automatizacion/LICENCIA-README-TEMPLATE.txt) をご覧ください。 |
+| プロジェクト | 貢献 | ライセンス |
+| :-- | :-- | :-- |
+| [qView](https://github.com/jurplel/qView) | jurplel とコントリビューターが作成した元のコードと着想。 | [GPL-3.0-or-later](https://github.com/jurplel/qView/blob/main/LICENSE) |
+| [README-Template](https://github.com/ninpl/README-Template) | このドキュメントのビジュアル構成、リソース、バッジ。 | [MIT](./res/automatizacion/LICENCIA-README-TEMPLATE.txt) |
 
 ## <a id="seguridad"></a><samp>セキュリティポリシー</samp>
 
@@ -114,5 +115,9 @@ Nine Visor は [ninpl](https://github.com/ninpl) がメンテナンスしてい�
 Nine Visor は[GNU GPL バージョン 3 以降](./LICENSE)で配布されています。
 
 <pre align="center">
-  <a href="#nine-visor">ページの先頭へ</a>
+  <a href="https://github.com/ninpl/README-Template/blob/master/LICENSE">MIT</a> • <a href="https://ninpl.com">ninpl.com</a> • <a href="https://github.com/ninpl">@ninpl</a>
+</pre>
+
+<pre align="center">
+  <a href="#readme-template">ページの先頭へ</a>
 </pre>

@@ -7,6 +7,7 @@ NINE VISOR · 轻松浏览你的图像
 </div>
 
 <a id="nine-visor"></a>
+<a id="readme-template"></a>
 <h1 align="center">
   <a href="https://github.com/ninpl/ninevisor"><img src="./res/logo.png" alt="Nine Visor 标志" width="96"></a>
   <br>Nine Visor
@@ -100,10 +101,10 @@ Nine Visor 由 [ninpl](https://github.com/ninpl) 维护。也可以查看[贡献
 
 ## <a id="agradecimientos"></a><samp>致谢</samp>
 
-| 项目 | 贡献 |
-| :-- | :-- |
-| [qView](https://github.com/jurplel/qView) | 由 jurplel 和贡献者创建的原始代码与灵感。 |
-| [README-Template](https://github.com/ninpl/README-Template) | 本文档使用的视觉结构、资源和徽章；MIT 许可证见 [`res/automatizacion/LICENCIA-README-TEMPLATE.txt`](./res/automatizacion/LICENCIA-README-TEMPLATE.txt)。 |
+| 项目 | 贡献 | 许可证 |
+| :-- | :-- | :-- |
+| [qView](https://github.com/jurplel/qView) | 由 jurplel 和贡献者创建的原始代码与灵感。 | [GPL-3.0-or-later](https://github.com/jurplel/qView/blob/main/LICENSE) |
+| [README-Template](https://github.com/ninpl/README-Template) | 本文档使用的视觉结构、资源和徽章。 | [MIT](./res/automatizacion/LICENCIA-README-TEMPLATE.txt) |
 
 ## <a id="seguridad"></a><samp>安全策略</samp>
 
@@ -114,5 +115,9 @@ Nine Visor 由 [ninpl](https://github.com/ninpl) 维护。也可以查看[贡献
 Nine Visor 根据 [GNU GPL 3 版或更高版本](./LICENSE)发行。
 
 <pre align="center">
-  <a href="#nine-visor">返回顶部</a>
+  <a href="https://github.com/ninpl/README-Template/blob/master/LICENSE">MIT</a> • <a href="https://ninpl.com">ninpl.com</a> • <a href="https://github.com/ninpl">@ninpl</a>
+</pre>
+
+<pre align="center">
+  <a href="#readme-template">返回顶部</a>
 </pre>
