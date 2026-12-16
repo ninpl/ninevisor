@@ -8,7 +8,8 @@
 class FuncionesWindows
 {
 public:
-    static QList<AbrirCon::ElementoAplicacion> obtenerAplicacionesDisponibles(const QString &filePath);
+    static QList<AbrirCon::ElementoAplicacion>
+    obtenerAplicacionesDisponibles(const QString &filePath);
 
     static void abrirConControladorAsociacion(const QString &filePath, void *winAssocHandler);
 

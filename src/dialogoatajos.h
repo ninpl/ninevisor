@@ -17,9 +17,8 @@ class DialogoAtajos : public QDialog
 public:
     using ObtenerAtajoTemporalCallback = std::function<QStringList(int)>;
 
-    explicit DialogoAtajos(int index,
-                              const ObtenerAtajoTemporalCallback obtenerAtajoTemporal,
-                              QWidget *parent = nullptr);
+    explicit DialogoAtajos(int index, const ObtenerAtajoTemporalCallback obtenerAtajoTemporal,
+                           QWidget *parent = nullptr);
     ~DialogoAtajos() override;
 
     QString atajoYaAsignado(const QKeySequence &chosenSequence, const QString &exemptShortcut);

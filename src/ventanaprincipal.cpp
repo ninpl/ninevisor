@@ -33,7 +33,8 @@
 #include <QNetworkReply>
 #include <QTemporaryFile>
 
-VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QMainWindow(parent), ui(new Ui::VentanaPrincipal)
+VentanaPrincipal::VentanaPrincipal(QWidget *parent)
+    : QMainWindow(parent), ui(new Ui::VentanaPrincipal)
 {
     ui->setupUi(this);
     setAttribute(Qt::WA_DeleteOnClose);
@@ -60,7 +61,8 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QMainWindow(parent), ui(ne
     connect(graphicsView, &VistaGrafica::archivoCambiado, this, &VentanaPrincipal::archivoCambiado);
     connect(graphicsView, &VistaGrafica::elementoImagenCargadaActualizado, this,
             &VentanaPrincipal::establecerTamanoVentana);
-    connect(graphicsView, &VistaGrafica::cancelarPresentacion, this, &VentanaPrincipal::cancelarPresentacion);
+    connect(graphicsView, &VistaGrafica::cancelarPresentacion, this,
+            &VentanaPrincipal::cancelarPresentacion);
 
     // Initialize escape shortcut
     escShortcut = new QShortcut(Qt::Key_Escape, this);
@@ -134,7 +136,8 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QMainWindow(parent), ui(ne
     // Connect functions to application components
     connect(&aplicacionActual->obtenerGestorAtajos(), &GestorAtajos::atajosActualizados, this,
             &VentanaPrincipal::atajosActualizados);
-    connect(&aplicacionActual->obtenerGestorConfiguracion(), &GestorConfiguracion::configuracionActualizada, this,
+    connect(&aplicacionActual->obtenerGestorConfiguracion(),
+            &GestorConfiguracion::configuracionActualizada, this,
             &VentanaPrincipal::configuracionActualizada);
     configuracionActualizada();
     atajosActualizados();
@@ -147,8 +150,8 @@ VentanaPrincipal::VentanaPrincipal(QWidget *parent) : QMainWindow(parent), ui(ne
             &VentanaPrincipal::solicitarRellenarMenuAbrirCon);
 
     // Connection for open with menu population futurewatcher
-    connect(&openWithFutureWatcher, &QFutureWatcher<QList<AbrirCon::ElementoAplicacion>>::finished, this,
-            [this]() { rellenarMenuAbrirCon(openWithFutureWatcher.result()); });
+    connect(&openWithFutureWatcher, &QFutureWatcher<QList<AbrirCon::ElementoAplicacion>>::finished,
+            this, [this]() { rellenarMenuAbrirCon(openWithFutureWatcher.result()); });
 
     // Cargar la geometría de la ventana
     QSettings settings;
@@ -198,8 +201,9 @@ void VentanaPrincipal::showEvent(QShowEvent *event)
     // functionality even if we enable this after. Presumably restoreGeometry saves data for
     // further processing after the window is shown, hence the timer here to queue this on the
     // event loop and run after that processing happens.
-    QTimer::singleShot(
-            0, this, [this]() { FuncionesCocoa::establecerVistaContenidoCompleta(windowHandle(), true); });
+    QTimer::singleShot(0, this, [this]() {
+        FuncionesCocoa::establecerVistaContenidoCompleta(windowHandle(), true);
+    });
 #endif
 
     if (!menuBar()->sizeHint().isEmpty()) {
@@ -298,7 +302,7 @@ void VentanaPrincipal::paintEvent(QPaintEvent *event)
                              obtenerDetallesArchivoActual().fileInfo.fileName());
         painter.setFont(font());
         painter.setPen(Aplicacion::obtenerLuminosidadPercibida(backgroundColor) > 0.5 ? Qt::black
-                                                                                    : Qt::white);
+                                                                                      : Qt::white);
         painter.drawText(unobscuredViewportRect, errorMessage, QTextOption(Qt::AlignCenter));
     }
     QMainWindow::paintEvent(event);
@@ -317,7 +321,8 @@ void VentanaPrincipal::pantallaCompletaCambiada()
     }
     ui->fullscreenLabel->setVisible(
             isFullscreen
-            && aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(GestorConfiguracion::Preferencia::FullScreenDetails));
+            && aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(
+                    GestorConfiguracion::Preferencia::FullScreenDetails));
 }
 
 void VentanaPrincipal::abrirArchivo(const QString &fileName)
@@ -333,12 +338,14 @@ void VentanaPrincipal::configuracionActualizada()
     actualizarTituloVentana();
 
     // Cache custom background color since we read it in paintEvent
-    customBackgroundColor = settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::BgColorEnabled)
+    customBackgroundColor =
+            settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::BgColorEnabled)
             ? QColor(settingsManager.obtenerTexto(GestorConfiguracion::Preferencia::BgColor))
             : QColor();
 
     // menubarenabled
-    bool menuBarEnabled = settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::MenuBarEnabled);
+    bool menuBarEnabled =
+            settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::MenuBarEnabled);
 #ifdef Q_OS_MACOS
     // Menu bar is effectively always enabled on macOS
     menuBarEnabled = true;
@@ -349,7 +356,8 @@ void VentanaPrincipal::configuracionActualizada()
     // titlebaralwaysdark/hidetitlebar
     FuncionesCocoa::establecerTranslucidez(
             settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::HideTitlebar),
-            settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::ForceDarkMode), windowHandle());
+            settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::ForceDarkMode),
+            windowHandle());
     // quitonlastwindow
     aplicacionActual->setQuitOnLastWindowClosed(
             settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::QuitOnLastWindow));
@@ -357,7 +365,8 @@ void VentanaPrincipal::configuracionActualizada()
 
     // slideshow timer
     slideshowTimer->setInterval(static_cast<int>(
-            settingsManager.obtenerDecimal(GestorConfiguracion::Preferencia::SlideshowTimer) * 1000));
+            settingsManager.obtenerDecimal(GestorConfiguracion::Preferencia::SlideshowTimer)
+            * 1000));
 
     ui->fullscreenLabel->setVisible(
             settingsManager.obtenerBooleano(GestorConfiguracion::Preferencia::FullScreenDetails)
@@ -377,7 +386,7 @@ void VentanaPrincipal::atajosActualizados()
     const auto &actionLibrary = aplicacionActual->obtenerGestorAcciones().obtenerCatalogoAcciones();
     for (const auto &action : actionLibrary) {
         if (action->shortcuts().contains(QKeySequence(Qt::Key_Escape))) {
-            escShortcut->setKey({});
+            escShortcut->setKey({ });
             break;
         }
     }
@@ -432,7 +441,8 @@ void VentanaPrincipal::deshabilitarAcciones()
         }
     }
 
-    const auto &openWithMenus = aplicacionActual->obtenerGestorAcciones().obtenerClonesMenu("openwith", this);
+    const auto &openWithMenus =
+            aplicacionActual->obtenerGestorAcciones().obtenerClonesMenu("openwith", this);
     for (const auto &menu : openWithMenus) {
         menu->setEnabled(obtenerDetallesArchivoActual().isPixmapLoaded);
     }
@@ -447,7 +457,8 @@ void VentanaPrincipal::solicitarRellenarMenuAbrirCon()
 
 void VentanaPrincipal::rellenarMenuAbrirCon(const QList<AbrirCon::ElementoAplicacion> openWithItems)
 {
-    for (int i = 0; i < aplicacionActual->obtenerGestorAcciones().obtenerLongitudMaxAbrirCon(); i++) {
+    for (int i = 0; i < aplicacionActual->obtenerGestorAcciones().obtenerLongitudMaxAbrirCon();
+         i++) {
         const auto clonedActions = aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion(
                 "openwith" + QString::number(i), this);
         for (const auto &action : clonedActions) {
@@ -481,34 +492,41 @@ void VentanaPrincipal::actualizarPropiedades()
         value4 = graphicsView->obtenerAnimacionCargada().frameCount();
     else
         value4 = 0;
-    info->establecerInformacion(obtenerDetallesArchivoActual().fileInfo, obtenerDetallesArchivoActual().baseImageSize.width(),
-                  obtenerDetallesArchivoActual().baseImageSize.height(), value4);
+    info->establecerInformacion(obtenerDetallesArchivoActual().fileInfo,
+                                obtenerDetallesArchivoActual().baseImageSize.width(),
+                                obtenerDetallesArchivoActual().baseImageSize.height(), value4);
 }
 
 void VentanaPrincipal::actualizarTituloVentana()
 {
     QString newString = "Nine Visor";
     if (obtenerDetallesArchivoActual().fileInfo.isFile()) {
-        switch (aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::TitleBarMode)) {
+        switch (aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(
+                GestorConfiguracion::Preferencia::TitleBarMode)) {
         case 1: {
             newString = obtenerDetallesArchivoActual().fileInfo.fileName();
             break;
         }
         case 2: {
             newString = QString::number(obtenerDetallesArchivoActual().loadedIndexInFolder + 1);
-            newString += "/" + QString::number(obtenerDetallesArchivoActual().folderFileInfoList.count());
+            newString += "/"
+                    + QString::number(obtenerDetallesArchivoActual().folderFileInfoList.count());
             newString += " - " + obtenerDetallesArchivoActual().fileInfo.fileName();
             break;
         }
         case 3: {
             newString = QString::number(obtenerDetallesArchivoActual().loadedIndexInFolder + 1);
-            newString += "/" + QString::number(obtenerDetallesArchivoActual().folderFileInfoList.count());
+            newString += "/"
+                    + QString::number(obtenerDetallesArchivoActual().folderFileInfoList.count());
             newString += " - " + obtenerDetallesArchivoActual().fileInfo.fileName();
             if (!obtenerDetallesArchivoActual().errorData.hasError) {
-                newString += " - " + QString::number(obtenerDetallesArchivoActual().baseImageSize.width());
-                newString += "x" + QString::number(obtenerDetallesArchivoActual().baseImageSize.height());
-                newString +=
-                        " - " + DialogoInformacion::formatearBytes(obtenerDetallesArchivoActual().fileInfo.size());
+                newString += " - "
+                        + QString::number(obtenerDetallesArchivoActual().baseImageSize.width());
+                newString += "x"
+                        + QString::number(obtenerDetallesArchivoActual().baseImageSize.height());
+                newString += " - "
+                        + DialogoInformacion::formatearBytes(
+                                     obtenerDetallesArchivoActual().fileInfo.size());
             }
             newString += " - Nine Visor";
             break;
@@ -528,8 +546,8 @@ void VentanaPrincipal::actualizarRutaArchivoVentana()
         return;
 
     const bool shouldPopulate = obtenerDetallesArchivoActual().isPixmapLoaded;
-    windowHandle()->setFilePath(shouldPopulate ? obtenerDetallesArchivoActual().fileInfo.absoluteFilePath()
-                                               : "");
+    windowHandle()->setFilePath(
+            shouldPopulate ? obtenerDetallesArchivoActual().fileInfo.absoluteFilePath() : "");
 }
 
 void VentanaPrincipal::establecerTamanoVentana()
@@ -538,8 +556,8 @@ void VentanaPrincipal::establecerTamanoVentana()
         return;
 
     // comprobar if the program is configured to resize the window
-    int windowResizeMode =
-            aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::WindowResizeMode);
+    int windowResizeMode = aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(
+            GestorConfiguracion::Preferencia::WindowResizeMode);
     if (!(windowResizeMode == 2 || (windowResizeMode == 1 && justLaunchedWithImage)))
         return;
 
@@ -550,10 +568,12 @@ void VentanaPrincipal::establecerTamanoVentana()
         return;
 
     qreal minWindowResizedPercentage =
-            aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::MinWindowResizedPercentage)
+            aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(
+                    GestorConfiguracion::Preferencia::MinWindowResizedPercentage)
             / 100.0;
     qreal maxWindowResizedPercentage =
-            aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::MaxWindowResizedPercentage)
+            aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(
+                    GestorConfiguracion::Preferencia::MaxWindowResizedPercentage)
             / 100.0;
 
     QSize imageSize = obtenerDetallesArchivoActual().loadedPixmapSize;
@@ -772,7 +792,9 @@ void VentanaPrincipal::mostrarInformacionArchivo()
 
 void VentanaPrincipal::preguntarEliminarArchivo(bool permanent)
 {
-    if (!permanent && !aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(GestorConfiguracion::Preferencia::AskDelete)) {
+    if (!permanent
+        && !aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(
+                GestorConfiguracion::Preferencia::AskDelete)) {
         eliminarArchivo(permanent);
         return;
     }
@@ -862,7 +884,8 @@ void VentanaPrincipal::eliminarArchivo(bool permanent)
         return;
     }
 
-    auto afterDelete = aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::AfterDelete);
+    auto afterDelete = aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(
+            GestorConfiguracion::Preferencia::AfterDelete);
     if (afterDelete > 1)
         archivoSiguiente();
     else if (afterDelete < 1)
@@ -973,7 +996,8 @@ void VentanaPrincipal::renombrar()
         return;
 
     auto *renameDialog = new DialogoRenombrar(this, obtenerDetallesArchivoActual().fileInfo);
-    connect(renameDialog, &DialogoRenombrar::nuevoArchivoPorAbrir, this, &VentanaPrincipal::abrirArchivo);
+    connect(renameDialog, &DialogoRenombrar::nuevoArchivoPorAbrir, this,
+            &VentanaPrincipal::abrirArchivo);
     connect(renameDialog, &DialogoRenombrar::listoParaRenombrarArchivo, this, [this]() {
         if (auto device = graphicsView->obtenerAnimacionCargada().device()) {
             device->close();
@@ -1065,9 +1089,10 @@ void VentanaPrincipal::guardarFotogramaComo()
     QFileDialog *saveDialog = new QFileDialog(this, tr("Save Frame As..."));
     saveDialog->setDirectory(settings.value("lastFileDialogDir", QDir::homePath()).toString());
     saveDialog->setNameFilters(aplicacionActual->obtenerFiltrosNombre());
-    saveDialog->selectFile(obtenerDetallesArchivoActual().fileInfo.baseName() + "-"
-                           + QString::number(graphicsView->obtenerAnimacionCargada().currentFrameNumber())
-                           + ".png");
+    saveDialog->selectFile(
+            obtenerDetallesArchivoActual().fileInfo.baseName() + "-"
+            + QString::number(graphicsView->obtenerAnimacionCargada().currentFrameNumber())
+            + ".png");
     saveDialog->setDefaultSuffix("png");
     saveDialog->setAcceptMode(QFileDialog::AcceptSave);
     saveDialog->open();
@@ -1086,7 +1111,8 @@ void VentanaPrincipal::pausar()
     if (!obtenerDetallesArchivoActual().isMovieLoaded)
         return;
 
-    const auto pauseActions = aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion("pause", this);
+    const auto pauseActions =
+            aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion("pause", this);
 
     if (graphicsView->obtenerAnimacionCargada().state() == QMovie::Running) {
         graphicsView->establecerPausado(true);
@@ -1113,7 +1139,8 @@ void VentanaPrincipal::fotogramaSiguiente()
 
 void VentanaPrincipal::alternarPresentacion()
 {
-    const auto slideshowActions = aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion("slideshow", this);
+    const auto slideshowActions =
+            aplicacionActual->obtenerGestorAcciones().obtenerClonesAccion("slideshow", this);
 
     if (slideshowTimer->isActive()) {
         slideshowTimer->stop();
@@ -1138,7 +1165,8 @@ void VentanaPrincipal::cancelarPresentacion()
 
 void VentanaPrincipal::accionPresentacion()
 {
-    if (aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(GestorConfiguracion::Preferencia::SlideshowReversed))
+    if (aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(
+                GestorConfiguracion::Preferencia::SlideshowReversed))
         archivoAnterior();
     else
         archivoSiguiente();

@@ -22,7 +22,8 @@ void DialogoRenombrar::alFinalizar(int result)
 {
     if (!fileInfo.isWritable()) {
         QMessageBox::critical(this, tr("Error"),
-                              tr("No se pudo renombrar %1:\nNo hay permiso de escritura o el archivo es de solo lectura.")
+                              tr("No se pudo renombrar %1:\nNo hay permiso de escritura o el "
+                                 "archivo es de solo lectura.")
                                       .arg(fileInfo.fileName()));
         return;
     }
@@ -38,10 +39,10 @@ void DialogoRenombrar::alFinalizar(int result)
             if (QFile::rename(fileInfo.absoluteFilePath(), newFilePath)) {
                 emit nuevoArchivoPorAbrir(newFilePath);
             } else {
-                QMessageBox::critical(
-                        this, tr("Error"),
-                        tr("No se pudo renombrar %1:\nComprueba que todos los caracteres sean válidos.")
-                                .arg(fileInfo.fileName()));
+                QMessageBox::critical(this, tr("Error"),
+                                      tr("No se pudo renombrar %1:\nComprueba que todos los "
+                                         "caracteres sean válidos.")
+                                              .arg(fileInfo.fileName()));
             }
         }
     }

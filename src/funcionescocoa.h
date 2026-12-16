@@ -35,7 +35,8 @@ public:
 
     static void establecerRecientesDock(const QStringList &recentPathsList);
 
-    static QList<AbrirCon::ElementoAplicacion> obtenerAplicacionesDisponibles(const QString &filePath);
+    static QList<AbrirCon::ElementoAplicacion>
+    obtenerAplicacionesDisponibles(const QString &filePath);
 
     static QString eliminarArchivo(const QString &filePath);
 

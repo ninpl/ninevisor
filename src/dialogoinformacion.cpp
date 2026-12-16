@@ -9,7 +9,8 @@ static int calcularMaximoComunDivisor(int a, int b)
     return (b == 0) ? a : calcularMaximoComunDivisor(b, a % b);
 }
 
-DialogoInformacion::DialogoInformacion(QWidget *parent) : QDialog(parent), ui(new Ui::DialogoInformacion)
+DialogoInformacion::DialogoInformacion(QWidget *parent)
+    : QDialog(parent), ui(new Ui::DialogoInformacion)
 {
     ui->setupUi(this);
     setWindowFlags(windowFlags() & (~Qt::WindowContextHelpButtonHint | Qt::CustomizeWindowHint));
@@ -24,8 +25,8 @@ DialogoInformacion::~DialogoInformacion()
     delete ui;
 }
 
-void DialogoInformacion::establecerInformacion(const QFileInfo &value, const int &value2, const int &value3,
-                           const int &value4)
+void DialogoInformacion::establecerInformacion(const QFileInfo &value, const int &value2,
+                                               const int &value3, const int &value4)
 {
     selectedFileInfo = value;
     width = value2;
@@ -34,14 +35,14 @@ void DialogoInformacion::establecerInformacion(const QFileInfo &value, const int
 
     // Si el diálogo está visible, acabamos de navegar a otra imagen. En vez de ejecutar
     // actualizarInformacion de inmediato, añadirla a la cola de eventos. Esto evita un posible
-    // retraso (posiblemente específico de Windows) al llamar a adjustSize si la fuente contiene ciertos
-    // caracteres (por ejemplo, chinos) la primera vez que se usan. Al menos en Windows,
-    // aplazar el trabajo hasta el siguiente ciclo de eventos permite que la ventana principal se repinte
-    // antes y mejora la respuesta percibida. Sin embargo, si el diálogo no está visible,
+    // retraso (posiblemente específico de Windows) al llamar a adjustSize si la fuente contiene
+    // ciertos caracteres (por ejemplo, chinos) la primera vez que se usan. Al menos en Windows,
+    // aplazar el trabajo hasta el siguiente ciclo de eventos permite que la ventana principal se
+    // repinte antes y mejora la respuesta percibida. Sin embargo, si el diálogo no está visible,
     // estamos preparando su presentación para una imagen que ya está abierta. En ese caso no hay
-    // prisa por repintar la ventana principal, y debemos procesar aquí las actualizaciones de forma síncrona para
-    // evitar que quien llama muestre el diálogo antes de que esté listo y aparezca información antigua o
-    // texto provisional.
+    // prisa por repintar la ventana principal, y debemos procesar aquí las actualizaciones de forma
+    // síncrona para evitar que quien llama muestre el diálogo antes de que esté listo y aparezca
+    // información antigua o texto provisional.
     if (isVisible())
         QTimer::singleShot(0, this, &DialogoInformacion::actualizarInformacion);
     else

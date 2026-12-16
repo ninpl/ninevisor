@@ -60,7 +60,8 @@ VistaGrafica::VistaGrafica(QWidget *parent) : QGraphicsView(parent)
     scene->addItem(loadedPixmapItem);
 
     // Connect to settings signal
-    connect(&aplicacionActual->obtenerGestorConfiguracion(), &GestorConfiguracion::configuracionActualizada, this,
+    connect(&aplicacionActual->obtenerGestorConfiguracion(),
+            &GestorConfiguracion::configuracionActualizada, this,
             &VistaGrafica::configuracionActualizada);
     configuracionActualizada();
 }
@@ -118,12 +119,12 @@ void VistaGrafica::mousePressEvent(QMouseEvent *event)
 #ifdef COCOA_LOADED
         return FuncionesCocoa::iniciarMovimientoSistema(window());
 #else
-#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+#  if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
         return window()->windowHandle()->startSystemMove();
-#else
+#  else
         Q_UNUSED(event)
         return false;
-#endif
+#  endif
 #endif
     };
 
@@ -134,9 +135,9 @@ void VistaGrafica::mousePressEvent(QMouseEvent *event)
     };
 
     // Check for Ctrl/Cmd drag
-    if (event->button() == Qt::LeftButton &&
-        event->modifiers().testFlag(Qt::ControlModifier) &&
-        aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(GestorConfiguracion::Preferencia::CtrlDragWindow)) {
+    if (event->button() == Qt::LeftButton && event->modifiers().testFlag(Qt::ControlModifier)
+        && aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(
+                GestorConfiguracion::Preferencia::CtrlDragWindow)) {
         const auto windowState = window()->windowState();
         if (!windowState.testFlag(Qt::WindowFullScreen)
             && !windowState.testFlag(Qt::WindowMaximized)) {
@@ -284,7 +285,7 @@ void VistaGrafica::wheelEvent(QWheelEvent *event)
     if (yDelta == 0)
         return;
 
-    const qreal zoomAmountPerWheelClick = obtenerConfiguracionEntera(ScaleFactor)/100.0;
+    const qreal zoomAmountPerWheelClick = obtenerConfiguracionEntera(ScaleFactor) / 100.0;
     qreal zoomFactor = zoomAmountPerWheelClick;
     if (obtenerConfiguracionBooleana(FractionalZoom) || touchDeviceDetected) {
         const qreal fractionalWheelClicks = qFabs(yDelta) / yScale;
@@ -306,8 +307,8 @@ QMimeData *VistaGrafica::obtenerDatosMIME() const
     if (!obtenerDetallesArchivoActual().isPixmapLoaded)
         return mimeData;
 
-    mimeData->setUrls(
-            { QUrl::fromLocalFile(imageCore.obtenerDetallesArchivoActual().fileInfo.absoluteFilePath()) });
+    mimeData->setUrls({ QUrl::fromLocalFile(
+            imageCore.obtenerDetallesArchivoActual().fileInfo.absoluteFilePath()) });
     mimeData->setImageData(imageCore.obtenerMapaBitsCargado().toImage());
     return mimeData;
 }
@@ -350,19 +351,20 @@ void VistaGrafica::recargarArchivo()
 void VistaGrafica::despuesDeCargar()
 {
     actualizarElementoImagenCargada();
-    aplicacionActual->obtenerGestorAcciones().agregarArchivoARecientes(obtenerDetallesArchivoActual().fileInfo);
+    aplicacionActual->obtenerGestorAcciones().agregarArchivoARecientes(
+            obtenerDetallesArchivoActual().fileInfo);
 
     emit archivoCambiado();
 }
 
 void VistaGrafica::acercar(const QPoint &pos)
 {
-    escalar(obtenerConfiguracionEntera(ScaleFactor)/100.0 + 1, pos);
+    escalar(obtenerConfiguracionEntera(ScaleFactor) / 100.0 + 1, pos);
 }
 
 void VistaGrafica::alejar(const QPoint &pos)
 {
-    escalar(qPow(obtenerConfiguracionEntera(ScaleFactor)/100.0 + 1, -1), pos);
+    escalar(qPow(obtenerConfiguracionEntera(ScaleFactor) / 100.0 + 1, -1), pos);
 }
 
 void VistaGrafica::escalar(qreal scaleFactor, const QPoint &pos)
@@ -386,8 +388,8 @@ void VistaGrafica::escalar(qreal scaleFactor, const QPoint &pos)
     setTransform(QTransform(zoomBasis).scale(zoomBasisScaleFactor, zoomBasisScaleFactor));
     absoluteTransform.scale(scaleFactor, scaleFactor);
 
-    // If we are zooming in, we have a point to escalar towards, the mouse is on top of the viewport,
-    // and cursor zooming is enabled
+    // If we are zooming in, we have a point to escalar towards, the mouse is on top of the
+    // viewport, and cursor zooming is enabled
     if (currentScale > 1.00001 && pos != QPoint(-1, -1) && underMouse()
         && obtenerConfiguracionBooleana(CursorZoom)) {
         const QPointF p1mouse = mapFromScene(scenePos);
@@ -427,7 +429,7 @@ void VistaGrafica::escalarConCalidad()
     // Map size of the original pixmap to the scale acquired in fitting with modification from
     // zooming percentage
     const QRectF mappedRect =
-            absoluteTransform.mapRect(QRectF({}, obtenerDetallesArchivoActual().loadedPixmapSize));
+            absoluteTransform.mapRect(QRectF({ }, obtenerDetallesArchivoActual().loadedPixmapSize));
     const QSizeF mappedPixmapSize = mappedRect.size() * devicePixelRatioF();
 
     // Undo reflejar/voltear before new transform
@@ -490,10 +492,10 @@ void VistaGrafica::quitarEscalado()
 void VistaGrafica::actualizarModoFiltrado()
 {
     const bool exceededSmoothScaleLimit = currentScale >= MAX_FILTERING_SIZE;
-    loadedPixmapItem->setTransformationMode(!exceededSmoothScaleLimit
-                                                            && obtenerConfiguracionBooleana(FilteringEnabled)
-                                                    ? Qt::SmoothTransformation
-                                                    : Qt::FastTransformation);
+    loadedPixmapItem->setTransformationMode(
+            !exceededSmoothScaleLimit && obtenerConfiguracionBooleana(FilteringEnabled)
+                    ? Qt::SmoothTransformation
+                    : Qt::FastTransformation);
 }
 
 void VistaGrafica::fotogramaAnimadoCambiado(QRect rect)
@@ -615,8 +617,7 @@ void VistaGrafica::irAArchivo(const ModoIrAArchivo &mode, int index)
         if (fileList.size() > 1) {
             int randomIndex;
             do {
-                randomIndex = QRandomGenerator::global()->bounded(
-                        int(fileList.size()));
+                randomIndex = QRandomGenerator::global()->bounded(int(fileList.size()));
             } while (randomIndex == newIndex);
             newIndex = randomIndex;
         }
@@ -641,10 +642,10 @@ void VistaGrafica::irAArchivo(const ModoIrAArchivo &mode, int index)
         return;
 
     if (shouldRetryFolderInfoUpdate) {
-        // If the user just deleted a file through Nine Visor, cerrarImagen will have been called which
-        // empties currentFileDetails.fileInfo. In this case actualizarInformacionCarpeta can't infer the
-        // directory from fileInfo like it normally does, so we'll explicity pass in the folder
-        // here.
+        // If the user just deleted a file through Nine Visor, cerrarImagen will have been called
+        // which empties currentFileDetails.fileInfo. In this case actualizarInformacionCarpeta
+        // can't infer the directory from fileInfo like it normally does, so we'll explicity pass in
+        // the folder here.
         imageCore.actualizarInformacionCarpeta(QFileInfo(nextImageFilePath).path());
     }
 
@@ -721,7 +722,7 @@ void VistaGrafica::ajustarVistaSinMargen(const QRectF &rect)
 
     // Find and set the transform required to fit the original image
     // Compact version of above code
-    QRectF sceneRect2 = transform().mapRect(QRectF({}, adjustedImageSize));
+    QRectF sceneRect2 = transform().mapRect(QRectF({ }, adjustedImageSize));
     qreal absoluteRatio =
             qMin(viewRect.width() / sceneRect2.width(), viewRect.height() / sceneRect2.height());
 

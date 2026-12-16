@@ -30,17 +30,17 @@ protected:
     void guardarConfiguracion();
     void sincronizarConfiguracion(bool defaults = false, bool makeConnections = false);
     void sincronizarCasilla(QCheckBox *checkbox, const QString &key, bool defaults = false,
-                      bool makeConnection = false);
-    void sincronizarBotonesOpcion(QList<QRadioButton *> buttons, const QString &key, bool defaults = false,
-                          bool makeConnection = false);
+                            bool makeConnection = false);
+    void sincronizarBotonesOpcion(QList<QRadioButton *> buttons, const QString &key,
+                                  bool defaults = false, bool makeConnection = false);
     void sincronizarLista(QComboBox *comboBox, const QString &key, bool defaults = false,
-                      bool makeConnection = false);
-    void sincronizarDatosLista(QComboBox *comboBox, const QString &key, bool defaults = false,
                           bool makeConnection = false);
+    void sincronizarDatosLista(QComboBox *comboBox, const QString &key, bool defaults = false,
+                               bool makeConnection = false);
     void sincronizarSelectorNumerico(QSpinBox *spinBox, const QString &key, bool defaults = false,
-                     bool makeConnection = false);
-    void sincronizarSelectorDecimal(QDoubleSpinBox *doubleSpinBox, const QString &key, bool defaults = false,
-                           bool makeConnection = false);
+                                     bool makeConnection = false);
+    void sincronizarSelectorDecimal(QDoubleSpinBox *doubleSpinBox, const QString &key,
+                                    bool defaults = false, bool makeConnection = false);
     void sincronizarAtajos(bool defaults = false);
     void actualizarTablaAtajos();
     void actualizarBotonesDialogo();

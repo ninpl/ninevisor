@@ -20,14 +20,18 @@
 #define aplicacionActual \
     (qobject_cast<Aplicacion *>(QCoreApplication::instance())) // global qvapplication object
 
-#define obtenerConfiguracionBooleana(setting) \
-    aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(GestorConfiguracion::Preferencia::setting)
-#define obtenerConfiguracionEntera(setting) \
-    aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(GestorConfiguracion::Preferencia::setting)
-#define obtenerConfiguracionDecimal(setting) \
-    aplicacionActual->obtenerGestorConfiguracion().obtenerDecimal(GestorConfiguracion::Preferencia::setting)
-#define obtenerConfiguracionTexto(setting) \
-    aplicacionActual->obtenerGestorConfiguracion().obtenerTexto(GestorConfiguracion::Preferencia::setting)
+#define obtenerConfiguracionBooleana(setting)                       \
+    aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano( \
+            GestorConfiguracion::Preferencia::setting)
+#define obtenerConfiguracionEntera(setting)                       \
+    aplicacionActual->obtenerGestorConfiguracion().obtenerEntero( \
+            GestorConfiguracion::Preferencia::setting)
+#define obtenerConfiguracionDecimal(setting)                       \
+    aplicacionActual->obtenerGestorConfiguracion().obtenerDecimal( \
+            GestorConfiguracion::Preferencia::setting)
+#define obtenerConfiguracionTexto(setting)                       \
+    aplicacionActual->obtenerGestorConfiguracion().obtenerTexto( \
+            GestorConfiguracion::Preferencia::setting)
 
 class Aplicacion : public QApplication
 {
@@ -87,7 +91,8 @@ public:
 
     void asegurarFuenteCargada(const QString &path);
 
-    static QIcon iconoDesdeFuente(const QString &fontFamily, const QChar &codePoint, const int pixelSize, const qreal pixelRatio);
+    static QIcon iconoDesdeFuente(const QString &fontFamily, const QChar &codePoint,
+                                  const int pixelSize, const qreal pixelRatio);
 
     static qreal obtenerLuminosidadPercibida(const QColor &color);
 

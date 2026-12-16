@@ -49,7 +49,8 @@ NucleoImagen::NucleoImagen(QObject *parent) : QObject(parent)
     waitingOnLoad = false;
 
     // Connect to settings signal
-    connect(&aplicacionActual->obtenerGestorConfiguracion(), &GestorConfiguracion::configuracionActualizada, this,
+    connect(&aplicacionActual->obtenerGestorConfiguracion(),
+            &GestorConfiguracion::configuracionActualizada, this,
             &NucleoImagen::configuracionActualizada);
     configuracionActualizada();
 }
@@ -86,7 +87,8 @@ void NucleoImagen::cargarArchivo(const QString &fileName, bool isReloading)
     waitingOnLoad = true;
 
     QColorSpace targetColorSpace = obtenerEspacioColorDestino();
-    QString cacheKey = obtenerClaveCacheMapaBits(sanitaryFileName, fileInfo.size(), targetColorSpace);
+    QString cacheKey =
+            obtenerClaveCacheMapaBits(sanitaryFileName, fileInfo.size(), targetColorSpace);
 
     // comprobar if cached already before loading the long way
     auto *cachedData = isReloading ? nullptr : NucleoImagen::imageCache.take(cacheKey);
@@ -110,7 +112,7 @@ void NucleoImagen::cargarArchivo(const QString &fileName, bool isReloading)
 }
 
 NucleoImagen::DatosLectura NucleoImagen::leerArchivo(const QString &fileName,
-                                            const QColorSpace &targetColorSpace)
+                                                     const QColorSpace &targetColorSpace)
 {
     QImageReader imageReader;
     imageReader.setAutoTransform(true);
@@ -159,8 +161,8 @@ NucleoImagen::DatosLectura NucleoImagen::leerArchivo(const QString &fileName,
     QFileInfo fileInfo(fileName);
 
     DatosLectura readData = { readImage,        fileInfo.absoluteFilePath(),
-                          fileInfo.size(),  imageReader.size(),
-                          targetColorSpace, {} };
+                              fileInfo.size(),  imageReader.size(),
+                              targetColorSpace, { } };
 
     if (readImage.isNull()) {
         readData.errorData = { true, imageReader.error(), imageReader.errorString() };
@@ -175,7 +177,7 @@ void NucleoImagen::cargarMapaBits(const DatosLectura &readData)
         currentFileDetails = obtenerDetallesArchivoVacio();
         currentFileDetails.errorData = readData.errorData;
     } else {
-        currentFileDetails.errorData = {};
+        currentFileDetails.errorData = { };
     }
 
     // Do this first so we can keep folder info even when loading errored files
@@ -260,11 +262,12 @@ NucleoImagen::DetallesArchivo NucleoImagen::obtenerDetallesArchivoVacio()
              QSize(),
              QSize(),
              QElapsedTimer(),
-             {} };
+             { } };
 }
 
 // All file logic, sorting, etc should be moved to a different class or file
-QList<NucleoImagen::ArchivoCompatible> NucleoImagen::obtenerArchivosCompatibles(const QString &dirPath) const
+QList<NucleoImagen::ArchivoCompatible>
+NucleoImagen::obtenerArchivosCompatibles(const QString &dirPath) const
 {
     int sortMode = obtenerConfiguracionEntera(SortMode);
     QList<ArchivoCompatible> fileList;
@@ -335,7 +338,8 @@ void NucleoImagen::actualizarInformacionCarpeta(QString dirPath)
     currentFileDetails.folderFileInfoList = obtenerArchivosCompatibles(dirPath);
 
     DirInfo dirInfo = { dirPath, currentFileDetails.folderFileInfoList.count(),
-                        obtenerConfiguracionEntera(SortMode), obtenerConfiguracionBooleana(SortDescending) };
+                        obtenerConfiguracionEntera(SortMode),
+                        obtenerConfiguracionBooleana(SortDescending) };
     // If the current folder changed since the last image, assign a new seed for random sorting
     if (lastDirInfo != dirInfo)
         randomSortSeed = std::chrono::system_clock::now().time_since_epoch().count();
@@ -467,7 +471,8 @@ void NucleoImagen::solicitarAlmacenamientoCache()
     lastFilesPreloaded = filesToPreload;
 }
 
-void NucleoImagen::solicitarArchivoEnCache(const QString &filePath, const QColorSpace &targetColorSpace)
+void NucleoImagen::solicitarArchivoEnCache(const QString &filePath,
+                                           const QColorSpace &targetColorSpace)
 {
     QFile imgFile(filePath);
     QString cacheKey = obtenerClaveCacheMapaBits(filePath, imgFile.size(), targetColorSpace);
@@ -510,16 +515,18 @@ void NucleoImagen::agregarAlCache(const DatosLectura &&readData)
         return;
 
     QString cacheKey = obtenerClaveCacheMapaBits(readData.absoluteFilePath, readData.fileSize,
-                                         readData.targetColorSpace);
+                                                 readData.targetColorSpace);
     qint64 pixmapMemoryBytes = static_cast<qint64>(readData.image.width()) * readData.image.height()
             * readData.image.depth() / 8;
 
     qint64 pixmapMemoryKiB = qMax(pixmapMemoryBytes / 1024, 1LL);
-    NucleoImagen::imageCache.insert(cacheKey, new DatosLectura(std::move(readData)), pixmapMemoryKiB);
+    NucleoImagen::imageCache.insert(cacheKey, new DatosLectura(std::move(readData)),
+                                    pixmapMemoryKiB);
 }
 
-QString NucleoImagen::obtenerClaveCacheMapaBits(const QString &absoluteFilePath, const qint64 &fileSize,
-                                       const QColorSpace &targetColorSpace)
+QString NucleoImagen::obtenerClaveCacheMapaBits(const QString &absoluteFilePath,
+                                                const qint64 &fileSize,
+                                                const QColorSpace &targetColorSpace)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
     QString targetColorSpaceHash =
@@ -539,7 +546,7 @@ QColorSpace NucleoImagen::obtenerEspacioColorDestino() const
             : colorSpaceConversion == 3 ? QColorSpace::DisplayP3
                                         : QColorSpace();
 #else
-    return {};
+    return { };
 #endif
 }
 
@@ -569,7 +576,7 @@ QColorSpace NucleoImagen::detectarEspacioColorPantalla() const
     }
 #endif
 
-    return {};
+    return { };
 }
 
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0) && QT_VERSION < QT_VERSION_CHECK(6, 7, 2)

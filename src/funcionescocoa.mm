@@ -230,7 +230,8 @@ void FuncionesCocoa::establecerRecientesDock(const QStringList &recentPathsList)
     }
 }
 
-QList<AbrirCon::ElementoAplicacion> FuncionesCocoa::obtenerAplicacionesDisponibles(const QString &filePath)
+QList<AbrirCon::ElementoAplicacion>
+FuncionesCocoa::obtenerAplicacionesDisponibles(const QString &filePath)
 {
     auto fileUrl = QUrl(filePath);
     fileUrl.setScheme("file");
@@ -274,7 +275,8 @@ QList<AbrirCon::ElementoAplicacion> FuncionesCocoa::obtenerAplicacionesDisponibl
         openWithItem.icon = GestorAcciones::obtenerIconoMenuAlmacenable(
                 "application:" + QString::fromNSString(appId), icon);
 
-        // Si esta aplicación es la predeterminada, recordar su posición para colocarla al principio después de sorting
+        // Si esta aplicación es la predeterminada, recordar su posición para colocarla al principio
+        // después de sorting
         if ([appId isEqualToString:defaultApplication]) {
             openWithItem.esValorPredeterminado = true;
             openWithItem.name += QT_TR_NOOP(" (default)");
@@ -314,5 +316,5 @@ QByteArray FuncionesCocoa::obtenerPerfilIccVentana(const QWindow *window)
             return QByteArray::fromNSData(iccProfileData);
         }
     }
-    return {};
+    return { };
 }

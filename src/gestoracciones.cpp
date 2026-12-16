@@ -14,7 +14,8 @@ GestorAcciones::GestorAcciones(QObject *parent) : QObject(parent)
     openWithMaxLength = 10;
 
     // Connect to settings signal
-    connect(&aplicacionActual->obtenerGestorConfiguracion(), &GestorConfiguracion::configuracionActualizada, this,
+    connect(&aplicacionActual->obtenerGestorConfiguracion(),
+            &GestorConfiguracion::configuracionActualizada, this,
             &GestorAcciones::configuracionActualizada);
     configuracionActualizada();
 
@@ -40,7 +41,8 @@ GestorAcciones::~GestorAcciones()
 
 void GestorAcciones::configuracionActualizada()
 {
-    isSaveRecentsEnabled = aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano("saverecents");
+    isSaveRecentsEnabled =
+            aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano("saverecents");
 
     auto const recentsMenus = menuCloneLibrary.values("recents");
     for (const auto &recentsMenu : recentsMenus) {
@@ -466,7 +468,11 @@ QMenu *GestorAcciones::crearMenuAbrirCon(QWidget *parent)
         if (i == 0) {
             connect(action, &QAction::changed, action, [action, openWithMenu] {
                 // If this menu item is default
-                if (action->data().toList().at(1).value<AbrirCon::ElementoAplicacion>().esValorPredeterminado) {
+                if (action->data()
+                            .toList()
+                            .at(1)
+                            .value<AbrirCon::ElementoAplicacion>()
+                            .esValorPredeterminado) {
                     if (!openWithMenu->actions().at(1)->isSeparator())
                         openWithMenu->insertSeparator(openWithMenu->actions().at(1));
                 } else {
@@ -873,8 +879,8 @@ QIcon GestorAcciones::obtenerIconoMenuAlmacenable(const QString &cacheKey, const
     if (cacheEntry == nullptr) {
         cacheEntry = new QIcon();
         // Depending on the source icon's implementation (e.g. if it's backed by a file engine), it
-        // may not allow pixmap caching, so get a pixmap of each size once and copiar it to a generic
-        // QIcon.
+        // may not allow pixmap caching, so get a pixmap of each size once and copiar it to a
+        // generic QIcon.
         //
         // Only materialize the sizes a menu actually renders (16 pt; 32 px covers retina). Native
         // file/app icons carry reps up to 1024×1024, and QCocoaMenuItem materializes every size of

@@ -11,7 +11,8 @@ VerificadorActualizaciones::VerificadorActualizaciones(QObject *parent) : QObjec
 {
     latestVersionNum = -1.0;
 
-    connect(&netAccessManager, &QNetworkAccessManager::finished, this, &VerificadorActualizaciones::leerRespuesta);
+    connect(&netAccessManager, &QNetworkAccessManager::finished, this,
+            &VerificadorActualizaciones::leerRespuesta);
 }
 
 void VerificadorActualizaciones::comprobar(bool isStartupCheck)
@@ -96,9 +97,9 @@ void VerificadorActualizaciones::abrirDialogo()
 
     auto *msgBox = new QMessageBox();
     msgBox->setWindowTitle(tr("Nine Visor Update Available"));
-    msgBox->setText(
-            tr("Nine Visor %1 is available to download.").arg(QString::number(latestVersionNum, 'f', 1))
-            + "\n\n" + releaseDate.toString(locale.dateFormat()) + "\n\n" + changelog);
+    msgBox->setText(tr("Nine Visor %1 is available to download.")
+                            .arg(QString::number(latestVersionNum, 'f', 1))
+                    + "\n\n" + releaseDate.toString(locale.dateFormat()) + "\n\n" + changelog);
     msgBox->setWindowModality(Qt::ApplicationModal);
     msgBox->setStandardButtons(QMessageBox::Close | QMessageBox::Reset);
     msgBox->button(QMessageBox::Reset)->setText(tr("&Disable Update Checking"));

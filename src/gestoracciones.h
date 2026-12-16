@@ -39,7 +39,7 @@ public:
     }
 
     static QList<QAction *> obtenerAccionesPorTipo(const QList<QAction *> &givenActionList,
-                                                const QString &type)
+                                                   const QString &type)
     {
         QList<QAction *> allActionsOfType;
 

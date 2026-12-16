@@ -17,7 +17,8 @@
 
 #include <QDebug>
 
-QList<AbrirCon::ElementoAplicacion> FuncionesWindows::obtenerAplicacionesDisponibles(const QString &filePath)
+QList<AbrirCon::ElementoAplicacion>
+FuncionesWindows::obtenerAplicacionesDisponibles(const QString &filePath)
 {
     QList<AbrirCon::ElementoAplicacion> listOfOpenWithItems;
 

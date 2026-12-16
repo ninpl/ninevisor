@@ -6,9 +6,8 @@
 
 #include <QDebug>
 
-DialogoAtajos::DialogoAtajos(int index,
-                                   ObtenerAtajoTemporalCallback obtenerAtajoTemporal,
-                                   QWidget *parent)
+DialogoAtajos::DialogoAtajos(int index, ObtenerAtajoTemporalCallback obtenerAtajoTemporal,
+                             QWidget *parent)
     : QDialog(parent), ui(new Ui::DialogoAtajos)
 {
     ui->setupUi(this);
@@ -45,7 +44,8 @@ void DialogoAtajos::botonDialogoPulsado(QAbstractButton *button)
 {
     if (ui->buttonBox->buttonRole(button) == QDialogButtonBox::AcceptRole) {
         QStringList shortcutsStringList = ui->keySequenceEdit->keySequence().toString().split(", ");
-        const auto sequenceList = GestorAtajos::listaTextoAListaSecuenciasTecla(shortcutsStringList);
+        const auto sequenceList =
+                GestorAtajos::listaTextoAListaSecuenciasTecla(shortcutsStringList);
 
         for (const auto &sequence : sequenceList) {
             auto conflictingShortcut = atajoYaAsignado(sequence, shortcutObject.name);
@@ -67,7 +67,7 @@ void DialogoAtajos::botonDialogoPulsado(QAbstractButton *button)
 }
 
 QString DialogoAtajos::atajoYaAsignado(const QKeySequence &chosenSequence,
-                                               const QString &exemptShortcut)
+                                       const QString &exemptShortcut)
 {
     if (chosenSequence.isEmpty())
         return "";

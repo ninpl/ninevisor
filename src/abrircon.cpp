@@ -14,7 +14,8 @@
 
 #include <QDebug>
 
-const QList<AbrirCon::ElementoAplicacion> AbrirCon::obtenerAplicacionesDisponibles(const QString &filePath)
+const QList<AbrirCon::ElementoAplicacion>
+AbrirCon::obtenerAplicacionesDisponibles(const QString &filePath)
 {
 
     QList<ElementoAplicacion> listOfOpenWithItems;
@@ -34,11 +35,11 @@ const QList<AbrirCon::ElementoAplicacion> AbrirCon::obtenerAplicacionesDisponibl
     // Orden alfabético natural
     QCollator collator;
     collator.setNumericMode(true);
-    std::sort(
-            listOfOpenWithItems.begin(), listOfOpenWithItems.end(),
-            [&collator](const AbrirCon::ElementoAplicacion &item0, const AbrirCon::ElementoAplicacion &item1) {
-                return collator.compare(item0.name, item1.name) < 0;
-            });
+    std::sort(listOfOpenWithItems.begin(), listOfOpenWithItems.end(),
+              [&collator](const AbrirCon::ElementoAplicacion &item0,
+                          const AbrirCon::ElementoAplicacion &item1) {
+                  return collator.compare(item0.name, item1.name) < 0;
+              });
 
     // Colocar el elemento predeterminado al principio
     for (int i = 0; i < listOfOpenWithItems.length(); i++) {
@@ -50,7 +51,8 @@ const QList<AbrirCon::ElementoAplicacion> AbrirCon::obtenerAplicacionesDisponibl
     return listOfOpenWithItems;
 }
 
-QList<AbrirCon::ElementoAplicacion> AbrirCon::obtenerAplicacionesDeArchivosDesktop(const QString &filePath)
+QList<AbrirCon::ElementoAplicacion>
+AbrirCon::obtenerAplicacionesDeArchivosDesktop(const QString &filePath)
 {
     QList<ElementoAplicacion> listOfOpenWithItems;
 
@@ -126,8 +128,8 @@ QList<AbrirCon::ElementoAplicacion> AbrirCon::obtenerAplicacionesDeArchivosDeskt
             }
             if ((mimeTypes.contains(mimeName, Qt::CaseInsensitive) || mimeName.isEmpty())
                 && !noDisplay) {
-                // Si esta aplicación es la predeterminada, recordar su posición para colocarla al principio después de
-                // ordenar
+                // Si esta aplicación es la predeterminada, recordar su posición para colocarla al
+                // principio después de ordenar
                 openWithItem.esValorPredeterminado = fileInfo.fileName() == defaultApplication;
 
                 listOfOpenWithItems.append(openWithItem);
@@ -203,7 +205,8 @@ void AbrirCon::abrirCon(const QString &filePath, const ElementoAplicacion &openW
     // Método nativo de Windows para iniciar aplicaciones
     if (openWithItem.winAssocHandler) {
 #if defined Q_OS_WIN && WIN32_LOADED
-        FuncionesWindows::abrirConControladorAsociacion(nativeFilePath, openWithItem.winAssocHandler);
+        FuncionesWindows::abrirConControladorAsociacion(nativeFilePath,
+                                                        openWithItem.winAssocHandler);
 #endif
     } else {
         args.append(nativeFilePath);

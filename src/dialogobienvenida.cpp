@@ -5,7 +5,8 @@
 
 #include <QSettings>
 
-DialogoBienvenida::DialogoBienvenida(QWidget *parent) : QDialog(parent), ui(new Ui::DialogoBienvenida)
+DialogoBienvenida::DialogoBienvenida(QWidget *parent)
+    : QDialog(parent), ui(new Ui::DialogoBienvenida)
 {
     ui->setupUi(this);
 
@@ -44,9 +45,10 @@ DialogoBienvenida::DialogoBienvenida(QWidget *parent) : QDialog(parent), ui(new 
     // set info font & text
     QFont font3 = QFont("Lato", 12 + modifier);
     font3.setStyleName("Regular");
-    const QString actualizarTexto = tr("<ul><li>Right click to access the main menu</li><li>Drag the "
-                                  "image to reposition it</li><li>Scroll to zoom in and "
-                                  "out</li><li>Use arrow keys to switch files</li></ul>");
+    const QString actualizarTexto =
+            tr("<ul><li>Right click to access the main menu</li><li>Drag the "
+               "image to reposition it</li><li>Scroll to zoom in and "
+               "out</li><li>Use arrow keys to switch files</li></ul>");
     ui->infoLabel->setFont(font3);
     ui->infoLabel->setText(actualizarTexto);
 
@@ -56,7 +58,8 @@ DialogoBienvenida::DialogoBienvenida(QWidget *parent) : QDialog(parent), ui(new 
 #ifdef NINEVISOR_DISABLE_ONLINE_VERSION_CHECK
     ui->updateCheckBox->hide();
 #else
-    ui->updateCheckBox->setChecked(aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano("updatenotifications"));
+    ui->updateCheckBox->setChecked(
+            aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano("updatenotifications"));
     connect(ui->updateCheckBox, &QCheckBox::stateChanged, aplicacionActual, [](int state) {
         QSettings settings;
         settings.beginGroup("options");

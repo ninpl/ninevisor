@@ -18,7 +18,8 @@ Aplicacion::Aplicacion(int &argc, char **argv) : QApplication(argc, argv)
             &Aplicacion::menuRecientesActualizado);
 
 #ifndef NINEVISOR_DISABLE_ONLINE_VERSION_CHECK
-    connect(&updateChecker, &VerificadorActualizaciones::actualizacionesComprobadas, this, &Aplicacion::actualizacionesComprobadas);
+    connect(&updateChecker, &VerificadorActualizaciones::actualizacionesComprobadas, this,
+            &Aplicacion::actualizacionesComprobadas);
 #endif // NINEVISOR_DISABLE_ONLINE_VERSION_CHECK
 
     // Añadir una búsqueda alternativa de iconos del tema en Linux con Qt > 5.11
@@ -131,7 +132,8 @@ void Aplicacion::seleccionarArchivo(VentanaPrincipal *parent)
                 // Establecer lastFileDialogDir
                 QSettings settings;
                 settings.beginGroup("recents");
-                settings.setValue("lastFileDialogDir", QFileInfo(elementoSeleccionado.constFirst()).path());
+                settings.setValue("lastFileDialogDir",
+                                  QFileInfo(elementoSeleccionado.constFirst()).path());
             });
     fileDialog->show();
 }
@@ -153,7 +155,8 @@ VentanaPrincipal *Aplicacion::obtenerVentanaPrincipal(bool shouldBeEmpty)
             continue;
 
         if (shouldBeEmpty) {
-            // La información del archivo se establece al solicitar la carga de una imagen, aunque aún no se haya cargado
+            // La información del archivo se establece al solicitar la carga de una imagen, aunque
+            // aún no se haya cargado
             if (!window->obtenerDetallesArchivoActual().isLoadRequested) {
                 return window;
             }
@@ -332,7 +335,8 @@ void Aplicacion::definirListasFiltros()
     // Crear las listas de filtros en un único recorrido
     for (const auto &byteArray : byteArrayFormats) {
         const auto fileExtension = "." + QString::fromUtf8(byteArray);
-        // Qt 5.15 parece haber añadido compatibilidad con PDF en QImageReader, pero está muy rota en Nine Visor
+        // Qt 5.15 parece haber añadido compatibilidad con PDF en QImageReader, pero está muy rota
+        // en Nine Visor
         if (fileExtension == ".pdf")
             continue;
 
@@ -359,7 +363,8 @@ void Aplicacion::definirListasFiltros()
     const auto &byteArrayMimeTypes = QImageReader::supportedMimeTypes();
     mimeTypeNameList.reserve(byteArrayMimeTypes.size() - 1);
     for (const auto &byteArray : byteArrayMimeTypes) {
-        // Qt 5.15 parece haber añadido compatibilidad con PDF en QImageReader, pero está muy rota en Nine Visor
+        // Qt 5.15 parece haber añadido compatibilidad con PDF en QImageReader, pero está muy rota
+        // en Nine Visor
         const QString mime = QString::fromUtf8(byteArray);
         if (mime == "application/pdf")
             continue;
@@ -381,7 +386,8 @@ void Aplicacion::asegurarFuenteCargada(const QString &path)
     loadedFontPaths.insert(path);
 }
 
-QIcon Aplicacion::iconoDesdeFuente(const QString &fontFamily, const QChar &codePoint, const int pixelSize, const qreal pixelRatio)
+QIcon Aplicacion::iconoDesdeFuente(const QString &fontFamily, const QChar &codePoint,
+                                   const int pixelSize, const qreal pixelRatio)
 {
     const int scaledPixelSize = qRound(pixelSize * pixelRatio);
 

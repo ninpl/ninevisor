@@ -24,8 +24,10 @@ static const DefinicionConfiguracion settingDefinitions[] = {
     { GestorConfiguracion::Preferencia::BgColor, "#212121", "bgcolor" },
     { GestorConfiguracion::Preferencia::TitleBarMode, 1, "titlebarmode" },
     { GestorConfiguracion::Preferencia::WindowResizeMode, 1, "windowresizemode" },
-    { GestorConfiguracion::Preferencia::MinWindowResizedPercentage, 20, "minwindowresizedpercentage" },
-    { GestorConfiguracion::Preferencia::MaxWindowResizedPercentage, 70, "maxwindowresizedpercentage" },
+    { GestorConfiguracion::Preferencia::MinWindowResizedPercentage, 20,
+      "minwindowresizedpercentage" },
+    { GestorConfiguracion::Preferencia::MaxWindowResizedPercentage, 70,
+      "maxwindowresizedpercentage" },
     { GestorConfiguracion::Preferencia::HideTitlebar, false, "hidetitlebar" },
     { GestorConfiguracion::Preferencia::ForceDarkMode, true, "forcedarkmode" },
     { GestorConfiguracion::Preferencia::QuitOnLastWindow, false, "quitonlastwindow" },
@@ -53,7 +55,8 @@ static const DefinicionConfiguracion settingDefinitions[] = {
     { GestorConfiguracion::Preferencia::SlideshowTimer, 5, "slideshowtimer" },
     { GestorConfiguracion::Preferencia::AfterDelete, 2, "afterdelete" },
     { GestorConfiguracion::Preferencia::AskDelete, true, "askdelete" },
-    { GestorConfiguracion::Preferencia::AllowMimeContentDetection, false, "allowmimecontentdetection" },
+    { GestorConfiguracion::Preferencia::AllowMimeContentDetection, false,
+      "allowmimecontentdetection" },
     { GestorConfiguracion::Preferencia::SaveRecents, true, "saverecents" },
     { GestorConfiguracion::Preferencia::UpdateNotifications, false, "updatenotifications" },
     { GestorConfiguracion::Preferencia::SkipHidden, true, "skiphidden" }
@@ -197,7 +200,8 @@ bool GestorConfiguracion::esValorPredeterminado(const QString &key) const
 }
 
 // Enum-based access methods
-const GestorConfiguracion::DatoConfiguracion &GestorConfiguracion::obtenerDatoConfiguracion(Preferencia setting) const
+const GestorConfiguracion::DatoConfiguracion &
+GestorConfiguracion::obtenerDatoConfiguracion(Preferencia setting) const
 {
     const int index = static_cast<int>(setting);
     Q_ASSERT(index >= 0 && index < settingDataCache.size());
@@ -271,7 +275,7 @@ void GestorConfiguracion::inicializarCacheConfiguracion()
     // Fill vectors based on definitions
     for (const auto &def : settingDefinitions) {
         int index = static_cast<int>(def.setting);
-        settingDataCache[index] = { def.defaultValue, {} };
+        settingDataCache[index] = { def.defaultValue, { } };
         settingKeys[index] = def.key;
     }
 }

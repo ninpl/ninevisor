@@ -17,7 +17,8 @@ public:
     explicit DialogoInformacion(QWidget *parent = nullptr);
     ~DialogoInformacion();
 
-    void establecerInformacion(const QFileInfo &value, const int &value2, const int &value3, const int &value4);
+    void establecerInformacion(const QFileInfo &value, const int &value2, const int &value3,
+                               const int &value4);
 
     void actualizarInformacion();
 
@@ -31,7 +32,8 @@ private:
     int frameCount;
 
 public:
-    // Si está disponible Qt 5.10, se usará la función integrada; en Qt 5.9 se usará una solución propia
+    // Si está disponible Qt 5.10, se usará la función integrada; en Qt 5.9 se usará una solución
+    // propia
     static QString formatearBytes(qint64 bytes)
     {
         QString sizeString;

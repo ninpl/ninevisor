@@ -28,7 +28,8 @@ DialogoOpciones::DialogoOpciones(QWidget *parent) : QDialog(parent), ui(new Ui::
 
     aplicacionActual->asegurarFuenteCargada(":/fonts/MaterialIconsOutlined-Regular.otf");
 
-    connect(ui->categoryList, &QListWidget::currentRowChanged, this, [this](int currentRow) { ui->stackedWidget->setCurrentIndex(currentRow); });
+    connect(ui->categoryList, &QListWidget::currentRowChanged, this,
+            [this](int currentRow) { ui->stackedWidget->setCurrentIndex(currentRow); });
     connect(ui->buttonBox, &QDialogButtonBox::clicked, this, &DialogoOpciones::botonDialogoPulsado);
     connect(ui->shortcutsTable, &QTableWidget::cellDoubleClicked, this,
             &DialogoOpciones::celdaAtajoDobleClic);
@@ -81,7 +82,8 @@ DialogoOpciones::DialogoOpciones(QWidget *parent) : QDialog(parent), ui(new Ui::
     ui->langComboLabel->hide();
 #endif
 
-// Ocultar la conversión del espacio de color en versiones anteriores a Qt 5.14, que añadió esta función.
+// Ocultar la conversión del espacio de color en versiones anteriores a Qt 5.14, que añadió esta
+// función.
 #if (QT_VERSION < QT_VERSION_CHECK(5, 14, 0))
     ui->colorSpaceConversionComboBox->hide();
     ui->colorSpaceConversionLabel->hide();
@@ -105,8 +107,7 @@ DialogoOpciones::~DialogoOpciones()
 
 void DialogoOpciones::changeEvent(QEvent *event)
 {
-    if (event->type() == QEvent::PaletteChange)
-    {
+    if (event->type() == QEvent::PaletteChange) {
         rellenarCategorias(ui->categoryList->currentRow());
     }
     QDialog::changeEvent(event);
@@ -166,20 +167,21 @@ void DialogoOpciones::sincronizarConfiguracion(bool defaults, bool makeConnectio
     ui->bgColorButton->setText(settingsManager.obtenerTexto("bgcolor", defaults));
     transientSettings.insert("bgcolor", ui->bgColorButton->text());
     actualizarBotonColorFondo();
-    connect(ui->bgColorButton, &QPushButton::clicked, this, &DialogoOpciones::botonColorFondoPulsado);
+    connect(ui->bgColorButton, &QPushButton::clicked, this,
+            &DialogoOpciones::botonColorFondoPulsado);
     // titlebarmode
-    sincronizarBotonesOpcion({ ui->titlebarRadioButton0, ui->titlebarRadioButton1, ui->titlebarRadioButton2,
-                       ui->titlebarRadioButton3 },
-                     "titlebarmode", defaults, makeConnections);
+    sincronizarBotonesOpcion({ ui->titlebarRadioButton0, ui->titlebarRadioButton1,
+                               ui->titlebarRadioButton2, ui->titlebarRadioButton3 },
+                             "titlebarmode", defaults, makeConnections);
     // windowresizemode
     sincronizarLista(ui->windowResizeComboBox, "windowresizemode", defaults, makeConnections);
     cambioIndiceListaRedimensionVentana(ui->windowResizeComboBox->currentIndex());
     // minwindowresizedpercentage
     sincronizarSelectorNumerico(ui->minWindowResizeSpinBox, "minwindowresizedpercentage", defaults,
-                makeConnections);
+                                makeConnections);
     // maxwindowresizedperecentage
     sincronizarSelectorNumerico(ui->maxWindowResizeSpinBox, "maxwindowresizedpercentage", defaults,
-                makeConnections);
+                                makeConnections);
     // hidetitlebar
     sincronizarCasilla(ui->hideTitlebarCheckbox, "hidetitlebar", defaults, makeConnections);
     // forcedarkmode
@@ -210,32 +212,35 @@ void DialogoOpciones::sincronizarConfiguracion(bool defaults, bool makeConnectio
     // cropmode
     sincronizarLista(ui->cropModeComboBox, "cropmode", defaults, makeConnections);
     // pastactualsizeenabled
-    sincronizarCasilla(ui->pastActualSizeCheckbox, "pastactualsizeenabled", defaults, makeConnections);
+    sincronizarCasilla(ui->pastActualSizeCheckbox, "pastactualsizeenabled", defaults,
+                       makeConnections);
     // colorspaceconversion
     sincronizarLista(ui->colorSpaceConversionComboBox, "colorspaceconversion", defaults,
-                 makeConnections);
+                     makeConnections);
     // language
     sincronizarDatosLista(ui->langComboBox, "language", defaults, makeConnections);
     // sortmode
     sincronizarLista(ui->sortComboBox, "sortmode", defaults, makeConnections);
     // sortdescending
-    sincronizarBotonesOpcion({ ui->descendingRadioButton0, ui->descendingRadioButton1 }, "sortdescending",
-                     defaults, makeConnections);
+    sincronizarBotonesOpcion({ ui->descendingRadioButton0, ui->descendingRadioButton1 },
+                             "sortdescending", defaults, makeConnections);
     // preloadingmode
     sincronizarLista(ui->preloadingComboBox, "preloadingmode", defaults, makeConnections);
     // loopfolders
     sincronizarCasilla(ui->loopFoldersCheckbox, "loopfoldersenabled", defaults, makeConnections);
     // slideshowreversed
-    sincronizarLista(ui->slideshowDirectionComboBox, "slideshowreversed", defaults, makeConnections);
+    sincronizarLista(ui->slideshowDirectionComboBox, "slideshowreversed", defaults,
+                     makeConnections);
     // slideshowtimer
-    sincronizarSelectorDecimal(ui->slideshowTimerSpinBox, "slideshowtimer", defaults, makeConnections);
+    sincronizarSelectorDecimal(ui->slideshowTimerSpinBox, "slideshowtimer", defaults,
+                               makeConnections);
     // afterdelete
     sincronizarLista(ui->afterDeletionComboBox, "afterdelete", defaults, makeConnections);
     // askdelete
     sincronizarCasilla(ui->askDeleteCheckbox, "askdelete", defaults, makeConnections);
     // allowmimecontentdetection
     sincronizarCasilla(ui->mimeContentDetectionCheckbox, "allowmimecontentdetection", defaults,
-                 makeConnections);
+                       makeConnections);
     // saverecents
     sincronizarCasilla(ui->saveRecentsCheckbox, "saverecents", defaults, makeConnections);
     // updatenotifications
@@ -245,7 +250,7 @@ void DialogoOpciones::sincronizarConfiguracion(bool defaults, bool makeConnectio
 }
 
 void DialogoOpciones::sincronizarCasilla(QCheckBox *checkbox, const QString &key, bool defaults,
-                                   bool makeConnection)
+                                         bool makeConnection)
 {
     auto val = aplicacionActual->obtenerGestorConfiguracion().obtenerBooleano(key, defaults);
     checkbox->setChecked(val);
@@ -258,7 +263,7 @@ void DialogoOpciones::sincronizarCasilla(QCheckBox *checkbox, const QString &key
 }
 
 void DialogoOpciones::sincronizarBotonesOpcion(QList<QRadioButton *> buttons, const QString &key,
-                                       bool defaults, bool makeConnection)
+                                               bool defaults, bool makeConnection)
 {
     auto val = aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(key, defaults);
     buttons.value(val)->setChecked(true);
@@ -273,7 +278,7 @@ void DialogoOpciones::sincronizarBotonesOpcion(QList<QRadioButton *> buttons, co
 }
 
 void DialogoOpciones::sincronizarLista(QComboBox *comboBox, const QString &key, bool defaults,
-                                   bool makeConnection)
+                                       bool makeConnection)
 {
     auto val = aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(key, defaults);
     comboBox->setCurrentIndex(val);
@@ -286,7 +291,7 @@ void DialogoOpciones::sincronizarLista(QComboBox *comboBox, const QString &key, 
 }
 
 void DialogoOpciones::sincronizarDatosLista(QComboBox *comboBox, const QString &key, bool defaults,
-                                       bool makeConnection)
+                                            bool makeConnection)
 {
     auto val = aplicacionActual->obtenerGestorConfiguracion().obtenerTexto(key, defaults);
     comboBox->setCurrentIndex(comboBox->findData(val));
@@ -301,8 +306,8 @@ void DialogoOpciones::sincronizarDatosLista(QComboBox *comboBox, const QString &
     }
 }
 
-void DialogoOpciones::sincronizarSelectorNumerico(QSpinBox *spinBox, const QString &key, bool defaults,
-                                  bool makeConnection)
+void DialogoOpciones::sincronizarSelectorNumerico(QSpinBox *spinBox, const QString &key,
+                                                  bool defaults, bool makeConnection)
 {
     auto val = aplicacionActual->obtenerGestorConfiguracion().obtenerEntero(key, defaults);
     spinBox->setValue(val);
@@ -315,7 +320,7 @@ void DialogoOpciones::sincronizarSelectorNumerico(QSpinBox *spinBox, const QStri
 }
 
 void DialogoOpciones::sincronizarSelectorDecimal(QDoubleSpinBox *doubleSpinBox, const QString &key,
-                                        bool defaults, bool makeConnection)
+                                                 bool defaults, bool makeConnection)
 {
     auto val = aplicacionActual->obtenerGestorConfiguracion().obtenerDecimal(key, defaults);
     doubleSpinBox->setValue(val);
@@ -350,8 +355,7 @@ void DialogoOpciones::sincronizarAtajos(bool defaults)
         ui->shortcutsTable->setItem(i, 0, nameItem);
 
         auto *shortcutsItem = new QTableWidgetItem();
-        shortcutsItem->setText(
-                GestorAtajos::listaTextoATextoLegible(transientShortcuts.value(i)));
+        shortcutsItem->setText(GestorAtajos::listaTextoATextoLegible(transientShortcuts.value(i)));
         ui->shortcutsTable->setItem(i, 1, shortcutsItem);
     }
     actualizarTablaAtajos();
@@ -361,8 +365,7 @@ void DialogoOpciones::actualizarTablaAtajos()
 {
     for (int i = 0; i < transientShortcuts.length(); i++) {
         const QStringList &shortcuts = transientShortcuts.value(i);
-        ui->shortcutsTable->item(i, 1)->setText(
-                GestorAtajos::listaTextoATextoLegible(shortcuts));
+        ui->shortcutsTable->item(i, 1)->setText(GestorAtajos::listaTextoATextoLegible(shortcuts));
     }
     actualizarBotonesDialogo();
 }
@@ -370,9 +373,7 @@ void DialogoOpciones::actualizarTablaAtajos()
 void DialogoOpciones::celdaAtajoDobleClic(int row, int column)
 {
     Q_UNUSED(column)
-    auto obtenerAtajoTemporal = [this](int index) {
-        return transientShortcuts.value(index);
-    };
+    auto obtenerAtajoTemporal = [this](int index) { return transientShortcuts.value(index); };
     auto *shortcutDialog = new DialogoAtajos(row, obtenerAtajoTemporal, this);
     connect(shortcutDialog, &DialogoAtajos::listaAtajosCambiada, this,
             [this](int index, const QStringList &stringListShortcuts) {
@@ -406,8 +407,10 @@ void DialogoOpciones::actualizarBotonesDialogo()
     const QList<QString> settingKeys = transientSettings.keys();
     for (const auto &key : settingKeys) {
         const auto &transientValue = transientSettings.value(key);
-        const auto &savedValue = aplicacionActual->obtenerGestorConfiguracion().obtenerConfiguracion(key);
-        const auto &defaultValue = aplicacionActual->obtenerGestorConfiguracion().obtenerConfiguracion(key, true);
+        const auto &savedValue =
+                aplicacionActual->obtenerGestorConfiguracion().obtenerConfiguracion(key);
+        const auto &defaultValue =
+                aplicacionActual->obtenerGestorConfiguracion().obtenerConfiguracion(key, true);
 
         if (transientValue != savedValue)
             applyButton->setEnabled(true);
@@ -488,18 +491,23 @@ void DialogoOpciones::rellenarCategorias(int selectedRow)
     const int iconSize = 24;
     const int listRightPadding = 3;
     auto addItem = [&](const QChar &iconChar, const QString &text) {
-        ui->categoryList->addItem(new QListWidgetItem(aplicacionActual->iconoDesdeFuente("Material Icons Outlined", iconChar, iconSize, devicePixelRatioF()), text));
+        ui->categoryList->addItem(new QListWidgetItem(
+                aplicacionActual->iconoDesdeFuente("Material Icons Outlined", iconChar, iconSize,
+                                                   devicePixelRatioF()),
+                text));
     };
     ui->categoryList->setIconSize(QSize(iconSize, iconSize));
     ui->categoryList->setFont(QApplication::font());
     const QString currentStyle = qApp->style()->objectName();
-    if (currentStyle.compare("fusion", Qt::CaseInsensitive) == 0 ||
-        currentStyle.compare("macos", Qt::CaseInsensitive) == 0)
-    {
+    if (currentStyle.compare("fusion", Qt::CaseInsensitive) == 0
+        || currentStyle.compare("macos", Qt::CaseInsensitive) == 0) {
         const QColor textColor = QApplication::palette().color(QPalette::WindowText);
         QPalette palette = ui->categoryList->palette();
         palette.setColor(QPalette::HighlightedText, textColor);
-        palette.setColor(QPalette::Highlight, aplicacionActual->obtenerLuminosidadPercibida(textColor) > 0.5 ? QColor(0, 65, 127) : QColor(75, 166, 255));
+        palette.setColor(QPalette::Highlight,
+                         aplicacionActual->obtenerLuminosidadPercibida(textColor) > 0.5
+                                 ? QColor(0, 65, 127)
+                                 : QColor(75, 166, 255));
         ui->categoryList->setPalette(palette);
     }
     ui->categoryList->clear();
@@ -508,7 +516,8 @@ void DialogoOpciones::rellenarCategorias(int selectedRow)
     addItem(u'\ue429', tr("Miscellaneous"));
     addItem(u'\ue312', tr("Shortcuts"));
     ui->categoryList->setCurrentRow(selectedRow);
-    ui->categoryList->setFixedWidth(ui->categoryList->sizeHintForColumn(0) + ui->categoryList->frameWidth() + listRightPadding);
+    ui->categoryList->setFixedWidth(ui->categoryList->sizeHintForColumn(0)
+                                    + ui->categoryList->frameWidth() + listRightPadding);
 }
 
 void DialogoOpciones::rellenarIdiomas()

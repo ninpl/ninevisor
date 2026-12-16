@@ -40,16 +40,16 @@ void GestorAtajos::actualizarAtajos()
 
 void GestorAtajos::inicializarListaAtajos()
 {
-    shortcutsList.append({ tr("Open"), "open", vinculosTeclaAListaTexto(QKeySequence::Open), {} });
+    shortcutsList.append({ tr("Open"), "open", vinculosTeclaAListaTexto(QKeySequence::Open), { } });
     shortcutsList.append({ tr("Open URL"),
                            "openurl",
                            QStringList(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_O).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Reload File"),
                            "reloadfile",
                            vinculosTeclaAListaTexto(QKeySequence::Refresh),
-                           {} });
-    shortcutsList.append({ tr("Open Containing Folder"), "opencontainingfolder", {}, {} });
+                           { } });
+    shortcutsList.append({ tr("Open Containing Folder"), "opencontainingfolder", { }, { } });
     // Sets open containing folder action name to platform-appropriate alternative
 #ifdef Q_OS_WIN
     shortcutsList.last().readableName = tr("Show in Explorer");
@@ -59,17 +59,19 @@ void GestorAtajos::inicializarListaAtajos()
     shortcutsList.append({ tr("Show File Info"),
                            "showfileinfo",
                            QStringList(QKeySequence(Qt::Key_I).toString()),
-                           {} });
-    shortcutsList.append(
-            { tr("Restore from Trash"), "undo", vinculosTeclaAListaTexto(QKeySequence::Undo), {} });
+                           { } });
+    shortcutsList.append({ tr("Restore from Trash"),
+                           "undo",
+                           vinculosTeclaAListaTexto(QKeySequence::Undo),
+                           { } });
 #ifdef Q_OS_WIN
     shortcutsList.last().readableName = tr("Undo Delete");
 #endif
-    shortcutsList.append({ tr("Copy"), "copy", vinculosTeclaAListaTexto(QKeySequence::Copy), {} });
+    shortcutsList.append({ tr("Copy"), "copy", vinculosTeclaAListaTexto(QKeySequence::Copy), { } });
     shortcutsList.append(
-            { tr("Paste"), "paste", vinculosTeclaAListaTexto(QKeySequence::Paste), {} });
+            { tr("Paste"), "paste", vinculosTeclaAListaTexto(QKeySequence::Paste), { } });
     shortcutsList.append(
-            { tr("Rename"), "rename", QStringList(QKeySequence(Qt::Key_F2).toString()), {} });
+            { tr("Rename"), "rename", QStringList(QKeySequence(Qt::Key_F2).toString()), { } });
     // ctrl+r for renaming, unless it conflicts with refresh (i.e. reload file)
     if (!QKeySequence::keyBindings(QKeySequence::Refresh)
                  .contains(QKeySequence(Qt::CTRL | Qt::Key_R)))
@@ -79,7 +81,7 @@ void GestorAtajos::inicializarListaAtajos()
             QKeySequence(Qt::CTRL | Qt::Key_Return).toString());
 
     shortcutsList.append(
-            { tr("Move to Trash"), "delete", vinculosTeclaAListaTexto(QKeySequence::Delete), {} });
+            { tr("Move to Trash"), "delete", vinculosTeclaAListaTexto(QKeySequence::Delete), { } });
     // cmd+backspace for deleting, mac-style
     shortcutsList.last().defaultShortcuts.prepend(
             QKeySequence(Qt::CTRL | Qt::Key_Backspace).toString());
@@ -89,7 +91,7 @@ void GestorAtajos::inicializarListaAtajos()
     shortcutsList.append({ tr("Delete Permanently"),
                            "deletepermanent",
                            QStringList(QKeySequence(Qt::SHIFT | Qt::Key_Delete).toString()),
-                           {} });
+                           { } });
 #ifdef Q_OS_MACOS
     // cmd+option+backspace
     shortcutsList.last().defaultShortcuts.prepend(
@@ -98,50 +100,54 @@ void GestorAtajos::inicializarListaAtajos()
     shortcutsList.append({ tr("First File"),
                            "firstfile",
                            QStringList(QKeySequence(Qt::Key_Home).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Previous File"),
                            "previousfile",
                            QStringList(QKeySequence(Qt::Key_Left).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Next File"),
                            "nextfile",
                            QStringList(QKeySequence(Qt::Key_Right).toString()),
-                           {} });
-    shortcutsList.append(
-            { tr("Last File"), "lastfile", QStringList(QKeySequence(Qt::Key_End).toString()), {} });
+                           { } });
+    shortcutsList.append({ tr("Last File"),
+                           "lastfile",
+                           QStringList(QKeySequence(Qt::Key_End).toString()),
+                           { } });
     shortcutsList.append({ tr("Random File"),
                            "randomfile",
                            QStringList(QKeySequence(Qt::Key_R).toString()),
-                           {} });
+                           { } });
     shortcutsList.append(
-            { tr("Zoom In"), "zoomin", vinculosTeclaAListaTexto(QKeySequence::ZoomIn), {} });
+            { tr("Zoom In"), "zoomin", vinculosTeclaAListaTexto(QKeySequence::ZoomIn), { } });
     // Allow zooming with Ctrl + plus like a regular person (without holding shift)
     if (!shortcutsList.last().defaultShortcuts.contains(
                 QKeySequence(Qt::CTRL | Qt::Key_Equal).toString()))
         shortcutsList.last().defaultShortcuts << QKeySequence(Qt::CTRL | Qt::Key_Equal).toString();
 
     shortcutsList.append(
-            { tr("Zoom Out"), "zoomout", vinculosTeclaAListaTexto(QKeySequence::ZoomOut), {} });
+            { tr("Zoom Out"), "zoomout", vinculosTeclaAListaTexto(QKeySequence::ZoomOut), { } });
     shortcutsList.append({ tr("Reset Zoom"),
                            "resetzoom",
                            QStringList(QKeySequence(Qt::CTRL | Qt::Key_0).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Original Size"),
                            "originalsize",
                            QStringList(QKeySequence(Qt::Key_O).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Rotate Right"),
                            "rotateright",
                            QStringList(QKeySequence(Qt::Key_Up).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Rotate Left"),
                            "rotateleft",
                            QStringList(QKeySequence(Qt::Key_Down).toString()),
-                           {} });
+                           { } });
     shortcutsList.append(
-            { tr("Mirror"), "mirror", QStringList(QKeySequence(Qt::Key_F).toString()), {} });
-    shortcutsList.append(
-            { tr("Flip"), "flip", QStringList(QKeySequence(Qt::CTRL | Qt::Key_F).toString()), {} });
+            { tr("Mirror"), "mirror", QStringList(QKeySequence(Qt::Key_F).toString()), { } });
+    shortcutsList.append({ tr("Flip"),
+                           "flip",
+                           QStringList(QKeySequence(Qt::CTRL | Qt::Key_F).toString()),
+                           { } });
 
     // Fixes alt+enter only working with numpad enter when using qt's standard keybinds
 #ifdef Q_OS_WIN
@@ -157,26 +163,30 @@ void GestorAtajos::inicializarListaAtajos()
     shortcutsList.append({ tr("Save Frame As"),
                            "saveframeas",
                            vinculosTeclaAListaTexto(QKeySequence::Save),
-                           {} });
+                           { } });
     shortcutsList.append(
-            { tr("Pause"), "pause", QStringList(QKeySequence(Qt::Key_P).toString()), {} });
-    shortcutsList.append(
-            { tr("Next Frame"), "nextframe", QStringList(QKeySequence(Qt::Key_N).toString()), {} });
+            { tr("Pause"), "pause", QStringList(QKeySequence(Qt::Key_P).toString()), { } });
+    shortcutsList.append({ tr("Next Frame"),
+                           "nextframe",
+                           QStringList(QKeySequence(Qt::Key_N).toString()),
+                           { } });
     shortcutsList.append({ tr("Decrease Speed"),
                            "decreasespeed",
                            QStringList(QKeySequence(Qt::Key_BracketLeft).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Reset Speed"),
                            "resetspeed",
                            QStringList(QKeySequence(Qt::Key_Backslash).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Increase Speed"),
                            "increasespeed",
                            QStringList(QKeySequence(Qt::Key_BracketRight).toString()),
-                           {} });
-    shortcutsList.append({ tr("Toggle Slideshow"), "slideshow", {}, {} });
-    shortcutsList.append(
-            { tr("Settings"), "options", vinculosTeclaAListaTexto(QKeySequence::Preferences), {} });
+                           { } });
+    shortcutsList.append({ tr("Toggle Slideshow"), "slideshow", { }, { } });
+    shortcutsList.append({ tr("Settings"),
+                           "options",
+                           vinculosTeclaAListaTexto(QKeySequence::Preferences),
+                           { } });
     if (QOperatingSystemVersion::current()
         < QOperatingSystemVersion(QOperatingSystemVersion::MacOS, 13)) {
         shortcutsList.last().readableName = tr("Preferences");
@@ -184,17 +194,17 @@ void GestorAtajos::inicializarListaAtajos()
     // mac exclusive shortcuts
 #ifdef Q_OS_MACOS
     shortcutsList.append(
-            { tr("New Window"), "newwindow", vinculosTeclaAListaTexto(QKeySequence::New), {} });
+            { tr("New Window"), "newwindow", vinculosTeclaAListaTexto(QKeySequence::New), { } });
     shortcutsList.append({ tr("Close Window"),
                            "closewindow",
                            QStringList(QKeySequence(Qt::CTRL | Qt::Key_W).toString()),
-                           {} });
+                           { } });
     shortcutsList.append({ tr("Close All"),
                            "closeallwindows",
                            QStringList(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_W).toString()),
-                           {} });
+                           { } });
 #endif
-    shortcutsList.append({ tr("Quit"), "quit", vinculosTeclaAListaTexto(QKeySequence::Quit), {} });
+    shortcutsList.append({ tr("Quit"), "quit", vinculosTeclaAListaTexto(QKeySequence::Quit), { } });
 #ifndef Q_OS_MACOS
     shortcutsList.last().defaultShortcuts << QKeySequence(Qt::CTRL | Qt::Key_W).toString();
 #endif

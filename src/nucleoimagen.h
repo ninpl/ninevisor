@@ -92,8 +92,9 @@ public:
     void solicitarAlmacenamientoCache();
     void solicitarArchivoEnCache(const QString &filePath, const QColorSpace &targetColorSpace);
     void agregarAlCache(const DatosLectura &&readImageAndFileInfo);
-    static QString obtenerClaveCacheMapaBits(const QString &absoluteFilePath, const qint64 &fileSize,
-                                     const QColorSpace &targetColorSpace);
+    static QString obtenerClaveCacheMapaBits(const QString &absoluteFilePath,
+                                             const qint64 &fileSize,
+                                             const QColorSpace &targetColorSpace);
     QColorSpace obtenerEspacioColorDestino() const;
     QColorSpace detectarEspacioColorPantalla() const;
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0) && QT_VERSION < QT_VERSION_CHECK(6, 7, 2)
