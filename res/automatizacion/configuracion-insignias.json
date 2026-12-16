@@ -1,0 +1,48 @@
+{
+  "repositorio": "ninpl/ninevisor",
+  "insignias": [
+    {
+      "url": "https://img.shields.io/github/v/release/{repositorio}",
+      "destino": "https://github.com/{repositorio}/releases/latest",
+      "etiquetas": {
+        "es": "versión",
+        "en": "release",
+        "jp": "リリース",
+        "zh": "版本"
+      },
+      "parametros": {
+        "sort": "semver"
+      }
+    },
+    {
+      "url": "https://img.shields.io/github/license/{repositorio}",
+      "destino": "https://github.com/{repositorio}/blob/main/LICENSE",
+      "etiquetas": {
+        "es": "licencia",
+        "en": "license",
+        "jp": "ライセンス",
+        "zh": "许可证"
+      }
+    },
+    {
+      "url": "https://img.shields.io/badge/C%2B%2B-14-00599C?logo=cplusplus&logoColor=white",
+      "destino": "https://isocpp.org/",
+      "etiquetas": {
+        "es": "C++",
+        "en": "C++",
+        "jp": "C++",
+        "zh": "C++"
+      }
+    },
+    {
+      "url": "https://img.shields.io/badge/CMake-3.16%2B-064F8C?logo=cmake&logoColor=white",
+      "destino": "https://cmake.org/cmake/help/latest/",
+      "etiquetas": {
+        "es": "CMake",
+        "en": "CMake",
+        "jp": "CMake",
+        "zh": "CMake"
+      }
+    }
+  ]
+}

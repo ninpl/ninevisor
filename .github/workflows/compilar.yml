@@ -109,6 +109,8 @@ jobs:
   lanzamiento-nocturno:
     needs: compilar
     if: github.ref_name == 'main' && github.event_name == 'push'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Descargar todos los artefactos
